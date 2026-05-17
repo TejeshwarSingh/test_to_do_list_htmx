@@ -42,6 +42,7 @@ Here is the complete script. Run each block in order from your terminal:
   Go to https://github.com/new and create a repo named test_to_do_list_htmx (set it to public or private, do not tick "Add README" or "Add .gitignore").
 
   ---
+  git remote add origin https://github.com/TejeshwarSingh/test_to_do_list_htmx.git
   Step 3 — Add remote and push
 
   # Replace YOUR_USERNAME with your GitHub username

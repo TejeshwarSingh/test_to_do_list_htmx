@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Running the Project &mdash; Go HTMX Todo List</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, sans-serif; }
+
+    pre {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: 0.5rem;
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      margin: 1rem 0;
+    }
+    code {
+      font-family: ui-monospace, "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    p code, li code, td code, th code {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-radius: 0.25rem;
+      padding: 0.125rem 0.375rem;
+      font-size: 0.8125rem;
+    }
+
+    .kw  { color: #cba6f7; }
+    .cm  { color: #6c7086; font-style: italic; }
+    .st  { color: #a6e3a1; }
+    .fn  { color: #89b4fa; }
+    .ty  { color: #f9e2af; }
+    .op  { color: #89dceb; }
+    .nu  { color: #fab387; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f8fafc; text-align: left; padding: 0.5rem 0.75rem; font-weight: 600; font-size: 0.875rem; }
+    td { padding: 0.5rem 0.75rem; font-size: 0.875rem; vertical-align: top; }
+    tr { border-bottom: 1px solid #e2e8f0; }
+
+    .checklist li { list-style: none; padding-left: 0; display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.4rem; }
+    .checklist li::before { content: "☐"; color: #94a3b8; flex-shrink: 0; line-height: 1.5; }
+
+    .flow {
+      background: #0f172a;
+      color: #94a3b8;
+      border-left: 3px solid #6366f1;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar { position: sticky; top: 2rem; max-height: calc(100vh - 4rem); overflow-y: auto; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+  <!-- Top banner -->
+  <header class="bg-indigo-700 text-white px-6 py-8 shadow-md">
+    <div class="max-w-5xl mx-auto">
+      <h1 class="text-3xl font-bold tracking-tight">Running the Project &mdash; Go HTMX Todo List</h1>
+      <p class="mt-2 text-indigo-200 text-base">Step-by-step guide to get the full stack running locally from a fresh clone.</p>
+    </div>
+  </header>
+
+  <div class="max-w-5xl mx-auto px-4 py-10 lg:flex lg:gap-10">
+
+    <!-- Sidebar navigation -->
+    <nav class="sidebar shrink-0 w-56 hidden lg:block text-sm">
+      <p class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">Contents</p>
+      <ol class="space-y-1.5 text-slate-600">
+        <li><a href="#prereqs"    class="hover:text-indigo-600 transition-colors">1 &mdash; Prerequisites</a></li>
+        <li><a href="#makefile"   class="hover:text-indigo-600 transition-colors">2 &mdash; Makefile targets</a></li>
+        <li><a href="#clone"      class="hover:text-indigo-600 transition-colors">3 &mdash; Clone &amp; enter</a></li>
+        <li><a href="#env"        class="hover:text-indigo-600 transition-colors">4 &mdash; Environment</a></li>
+        <li><a href="#database"   class="hover:text-indigo-600 transition-colors">5 &mdash; Start database</a></li>
+        <li><a href="#migrations" class="hover:text-indigo-600 transition-colors">6 &mdash; Run migrations</a></li>
+        <li><a href="#templates"  class="hover:text-indigo-600 transition-colors">7 &mdash; Generate templates</a></li>
+        <li><a href="#server"     class="hover:text-indigo-600 transition-colors">8 &mdash; Run the server</a></li>
+        <li><a href="#verify"     class="hover:text-indigo-600 transition-colors">9 &mdash; Verify it works</a></li>
+        <li><a href="#cleanup"    class="hover:text-indigo-600 transition-colors">10 &mdash; Stop &amp; clean up</a></li>
+        <li><a href="#build"      class="hover:text-indigo-600 transition-colors">11 &mdash; Production build</a></li>
+        <li><a href="#tests"      class="hover:text-indigo-600 transition-colors">12 &mdash; Run tests</a></li>
+        <li><a href="#ports"      class="hover:text-indigo-600 transition-colors font-semibold text-indigo-700">&#9654; Ports &amp; URLs</a></li>
+        <li><a href="#firstrun"   class="hover:text-indigo-600 transition-colors font-semibold text-indigo-700">&#9654; First-time setup</a></li>
+        <li><a href="#devloop"    class="hover:text-indigo-600 transition-colors font-semibold text-indigo-700">&#9654; Dev loop</a></li>
+      </ol>
+    </nav>
+
+    <!-- Main content -->
+    <main class="min-w-0 flex-1 space-y-14">
+
+      <!-- ============================================================
+           STEP 1: Prerequisites
+           ============================================================ -->
+      <section id="prereqs">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">1</span>
+          <h2 class="text-2xl font-bold text-slate-900">Prerequisites</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">Install and verify the following tools before continuing.</p>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-200 mb-6">
+          <table>
+            <thead>
+              <tr><th>Tool</th><th>Minimum version</th><th>Install command</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-medium">Go</td>
+                <td><code>1.22+</code></td>
+                <td>Download from <code>https://go.dev/dl/</code> or use your OS package manager</td>
+              </tr>
+              <tr>
+                <td class="font-medium">Podman</td>
+                <td>4.x</td>
+                <td><code>sudo apt install podman</code> &nbsp;/&nbsp; <code>brew install podman</code></td>
+              </tr>
+              <tr>
+                <td class="font-medium">podman-compose</td>
+                <td>1.x</td>
+                <td><code>pip3 install podman-compose</code></td>
+              </tr>
+              <tr>
+                <td class="font-medium">templ CLI</td>
+                <td>latest</td>
+                <td><code>go install github.com/a-h/templ/cmd/templ@latest</code></td>
+              </tr>
+              <tr>
+                <td class="font-medium">goose CLI</td>
+                <td>v3</td>
+                <td><code>go install github.com/pressly/goose/v3/cmd/goose@latest</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-sm text-slate-500 mb-3">
+          After installing the Go-based CLIs, ensure <code>$(go env GOPATH)/bin</code> is on your
+          <code>$PATH</code> so they are accessible from any directory.
+        </p>
+
+        <pre><code><span class="cm"># Add GOPATH/bin to your shell profile if needed (bash example)</span>
+<span class="kw">export</span> PATH=<span class="st">"$(go env GOPATH)/bin:$PATH"</span>
+
+<span class="cm"># Verify each tool is reachable</span>
+go version
+podman --version
+podman-compose --version
+templ --version
+goose --version</code></pre>
+      </section>
+
+      <!-- ============================================================
+           STEP 2: Makefile quick reference
+           ============================================================ -->
+      <section id="makefile">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">2</span>
+          <h2 class="text-2xl font-bold text-slate-900">Makefile Quick Reference</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">A <code>Makefile</code> is included so you can run common operations without remembering long commands. All targets must be run from <code>to_do_project/</code>.</p>
+
+        <div class="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800 mb-6">
+          <strong>Important:</strong> The Makefile uses <code>include .env</code> and <code>export</code>
+          so you must have a valid <code>.env</code> file before running any <code>db-*</code> or
+          <code>up</code> target. Copy <code>.env.example</code> to <code>.env</code> first (see step 4).
+        </div>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table>
+            <thead>
+              <tr><th>Target</th><th>What it does</th><th>Equivalent manual command</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>make all</code></td>
+                <td>Generates templates then builds the binary</td>
+                <td><code>templ generate &amp;&amp; go build -o bin/server ./cmd/server</code></td>
+              </tr>
+              <tr>
+                <td><code>make build</code></td>
+                <td>Generates templates then compiles <code>bin/server</code></td>
+                <td><code>templ generate &amp;&amp; go build -o bin/server ./cmd/server</code></td>
+              </tr>
+              <tr>
+                <td><code>make run</code></td>
+                <td>Builds then runs the compiled binary</td>
+                <td><code>./bin/server</code></td>
+              </tr>
+              <tr>
+                <td><code>make dev</code></td>
+                <td>Generates templates then runs with <code>go run</code> (no binary produced)</td>
+                <td><code>templ generate &amp;&amp; go run ./cmd/server</code></td>
+              </tr>
+              <tr>
+                <td><code>make generate</code></td>
+                <td>Regenerates all <code>_templ.go</code> files</td>
+                <td><code>templ generate</code></td>
+              </tr>
+              <tr>
+                <td><code>make test</code></td>
+                <td>Runs all tests</td>
+                <td><code>go test ./...</code></td>
+              </tr>
+              <tr>
+                <td><code>make test-v</code></td>
+                <td>Runs all tests with verbose output</td>
+                <td><code>go test -v ./...</code></td>
+              </tr>
+              <tr>
+                <td><code>make lint</code></td>
+                <td>Lints with golangci-lint</td>
+                <td><code>golangci-lint run</code></td>
+              </tr>
+              <tr>
+                <td><code>make vet</code></td>
+                <td>Runs go vet</td>
+                <td><code>go vet ./...</code></td>
+              </tr>
+              <tr>
+                <td><code>make db-up</code></td>
+                <td>Starts only the Postgres container</td>
+                <td><code>podman-compose -f podman/compose.yml up -d db</code></td>
+              </tr>
+              <tr>
+                <td><code>make db-migrate</code></td>
+                <td>Runs all pending Goose migrations</td>
+                <td><code>goose -dir migrations postgres "$DATABASE_URL" up</code></td>
+              </tr>
+              <tr>
+                <td><code>make db-rollback</code></td>
+                <td>Rolls back one migration step</td>
+                <td><code>goose -dir migrations postgres "$DATABASE_URL" down</code></td>
+              </tr>
+              <tr>
+                <td><code>make db-status</code></td>
+                <td>Shows migration status</td>
+                <td><code>goose -dir migrations postgres "$DATABASE_URL" status</code></td>
+              </tr>
+              <tr>
+                <td><code>make db-reset</code></td>
+                <td>Rolls back then re-applies all migrations</td>
+                <td><code>goose down &amp;&amp; goose up</code></td>
+              </tr>
+              <tr>
+                <td><code>make up</code></td>
+                <td>Builds images and starts app + db containers</td>
+                <td><code>podman-compose -f podman/compose.yml up --build</code></td>
+              </tr>
+              <tr>
+                <td><code>make down</code></td>
+                <td>Stops and removes all containers</td>
+                <td><code>podman-compose -f podman/compose.yml down</code></td>
+              </tr>
+              <tr>
+                <td><code>make clean</code></td>
+                <td>Removes the compiled binary</td>
+                <td><code>rm -f bin/server</code></td>
+              </tr>
+              <tr>
+                <td><code>make help</code></td>
+                <td>Lists all available targets</td>
+                <td>&mdash;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           STEP 3: Clone & enter
+           ============================================================ -->
+      <section id="clone">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">3</span>
+          <h2 class="text-2xl font-bold text-slate-900">Clone &amp; Enter the Code Directory</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">All Go commands must be run from inside <code>to_do_project/</code>, not the repo root.</p>
+
+        <pre><code><span class="cm"># Clone the repository</span>
+git clone https://github.com/tejeshwarsingh/test_to_do_list_htmx.git
+cd test_to_do_list_htmx
+
+<span class="cm"># Enter the Go module directory — all subsequent commands run from here</span>
+cd to_do_project</code></pre>
+
+        <div class="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+          <strong>Important:</strong> The repo root contains docs and specs. The <code>go.mod</code>
+          file (and therefore the Go module) lives in <code>to_do_project/</code>. Running
+          <code>go run</code> or <code>go build</code> from the repo root will fail.
+        </div>
+      </section>
+
+      <!-- ============================================================
+           STEP 4: Environment
+           ============================================================ -->
+      <section id="env">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">4</span>
+          <h2 class="text-2xl font-bold text-slate-900">Environment Setup</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">The application reads its configuration from environment variables, with optional <code>.env</code> file support via <code>godotenv</code>.</p>
+
+        <pre><code><span class="cm"># Copy the example file (run from to_do_project/)</span>
+cp .env.example .env</code></pre>
+
+        <p class="mt-4 mb-2 text-sm text-slate-600">
+          The example file ships with credentials that match the Podman Compose database service,
+          so no edits are needed for the default local setup:
+        </p>
+
+        <pre><code><span class="cm"># .env.example contents (exact copy)</span>
+PORT=8080
+DATABASE_URL=postgres://todo:todo@localhost:5432/todo?sslmode=disable</code></pre>
+
+        <div class="mt-5 overflow-x-auto rounded-lg border border-slate-200">
+          <table>
+            <thead>
+              <tr><th>Variable</th><th>Required</th><th>Default</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>PORT</code></td>
+                <td>No</td>
+                <td><code>8080</code></td>
+                <td>TCP port the HTTP server listens on. Change this if 8080 is already in use on your machine.</td>
+              </tr>
+              <tr>
+                <td><code>DATABASE_URL</code></td>
+                <td><strong>Yes</strong></td>
+                <td>&mdash;</td>
+                <td>
+                  libpq connection string. The default targets the Podman Compose service running
+                  on <code>localhost:5432</code> with user <code>todo</code>, password <code>todo</code>,
+                  database <code>todo</code>. If you are running Postgres differently, adjust accordingly.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="text-base font-semibold mt-6 mb-2">DATABASE_URL format</h3>
+        <pre><code><span class="cm"># Format</span>
+postgres://&lt;user&gt;:&lt;password&gt;@&lt;host&gt;:&lt;port&gt;/&lt;dbname&gt;?sslmode=disable
+
+<span class="cm"># Default value (matches podman/compose.yml service credentials)</span>
+DATABASE_URL=postgres://todo:todo@localhost:5432/todo?sslmode=disable
+
+<span class="cm"># If the Podman app service queries the db service directly (container-to-container),</span>
+<span class="cm"># the hostname is "db" not "localhost":</span>
+DATABASE_URL=postgres://todo:todo@db:5432/todo?sslmode=disable</code></pre>
+
+        <div class="mt-4 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-800">
+          <strong>Note:</strong> The <code>.env</code> file is loaded automatically by the application
+          at startup via <code>godotenv.Load()</code>. A missing file is not an error (production
+          deployments set env vars directly). However, if <code>DATABASE_URL</code> is not set by any
+          means, the server exits immediately with <code>DATABASE_URL is required</code>.
+        </div>
+      </section>
+
+      <!-- ============================================================
+           STEP 5: Start the database
+           ============================================================ -->
+      <section id="database">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">5</span>
+          <h2 class="text-2xl font-bold text-slate-900">Start the Database</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">Use Podman Compose to start only the PostgreSQL service. Run the Go server locally in a separate terminal.</p>
+
+        <pre><code><span class="cm"># Start only the db service in the background (run from to_do_project/)</span>
+podman-compose -f podman/compose.yml up -d db</code></pre>
+
+        <p class="text-sm text-slate-500 mt-2">Or with Make (reads <code>DATABASE_URL</code> from <code>.env</code> automatically):</p>
+        <pre><code>make db-up</code></pre>
+
+        <h3 class="text-base font-semibold mt-5 mb-2">Verify the container is running</h3>
+        <pre><code><span class="cm"># List running containers — you should see a postgres:16-alpine container</span>
+podman ps</code></pre>
+
+        <p class="mt-3 text-sm text-slate-600 mb-2">Expected output (abbreviated):</p>
+        <pre><code>CONTAINER ID  IMAGE                              COMMAND               CREATED      STATUS                    PORTS                   NAMES
+abc123def456  docker.io/library/postgres:16-alpine  postgres              5 seconds ago  Up 5 seconds (healthy)  0.0.0.0:5432->5432/tcp  to_do_project_db_1</code></pre>
+
+        <p class="mt-3 text-sm text-slate-600">
+          The <code>(healthy)</code> status confirms the Postgres healthcheck
+          (<code>pg_isready -U todo -d todo</code>) has passed. Wait for it before running migrations.
+          The healthcheck runs every 5 seconds with up to 10 retries, so this normally takes under
+          30 seconds on first start.
+        </p>
+
+        <h3 class="text-base font-semibold mt-5 mb-2">Watch the healthcheck become healthy</h3>
+        <pre><code><span class="cm"># Stream logs until Postgres is ready</span>
+podman-compose -f podman/compose.yml logs -f db</code></pre>
+
+        <p class="text-sm text-slate-500 mt-2">Press <code>Ctrl+C</code> to stop following logs once you see <em>"database system is ready to accept connections"</em>.</p>
+      </section>
+
+      <!-- ============================================================
+           STEP 6: Run migrations
+           ============================================================ -->
+      <section id="migrations">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">6</span>
+          <h2 class="text-2xl font-bold text-slate-900">Run Migrations</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">Apply the Goose migrations to create the <code>todos</code> table in the database.</p>
+
+        <pre><code><span class="cm"># Source .env so DATABASE_URL is available in this shell session</span>
+<span class="kw">export</span> $(grep -v '^#' .env | xargs)
+
+<span class="cm"># Apply all pending migrations</span>
+goose -dir migrations postgres <span class="st">"$DATABASE_URL"</span> up</code></pre>
+
+        <p class="text-sm text-slate-500 mt-2">Or with Make (reads <code>.env</code> automatically &mdash; no manual <code>export</code> needed):</p>
+        <pre><code>make db-migrate
+
+<span class="cm"># Check status</span>
+make db-status
+
+<span class="cm"># Roll back one step</span>
+make db-rollback</code></pre>
+
+        <p class="mt-4 text-sm text-slate-600 mb-2">Expected output:</p>
+        <pre><code>2024/01/01 00:00:00 OK   20240101000000_create_todos.sql (4.23ms)</code></pre>
+
+        <h3 class="text-base font-semibold mt-5 mb-2">Verify migration status</h3>
+        <pre><code>goose -dir migrations postgres <span class="st">"$DATABASE_URL"</span> status</code></pre>
+
+        <p class="mt-3 text-sm text-slate-600 mb-2">Expected output:</p>
+        <pre><code>2024/01/01 00:00:00 Applied At                  Migration
+2024/01/01 00:00:00 ===============================================
+2024/01/01 00:00:00 2024-01-01 00:00:00 +0000 UTC -- 20240101000000_create_todos.sql</code></pre>
+
+        <div class="mt-4 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-800">
+          <strong>Idempotent:</strong> Running <code>goose up</code> again is safe. The migration uses
+          <code>CREATE TABLE IF NOT EXISTS</code> and Goose tracks applied versions in
+          <code>goose_db_version</code>, so it will skip already-applied migrations and report
+          <code>OK no migration to run</code>.
+        </div>
+      </section>
+
+      <!-- ============================================================
+           STEP 7: Generate templates
+           ============================================================ -->
+      <section id="templates">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">7</span>
+          <h2 class="text-2xl font-bold text-slate-900">Generate Templates</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">Compile <code>.templ</code> source files into Go code before building or running the server.</p>
+
+        <pre><code><span class="cm"># Run from to_do_project/ — finds all .templ files and generates *_templ.go alongside them</span>
+templ generate</code></pre>
+
+        <p class="text-sm text-slate-500 mt-2">Or with Make:</p>
+        <pre><code>make generate</code></pre>
+
+        <p class="mt-4 text-sm text-slate-600 mb-2">Expected output (one line per file):</p>
+        <pre><code>(✓) Generated code for 4 templates.</code></pre>
+
+        <h3 class="text-base font-semibold mt-5 mb-2">Why this step is required</h3>
+        <p class="text-sm text-slate-600 mb-3">
+          The <code>a-h/templ</code> system compiles <code>.templ</code> component files into regular
+          Go source files (<code>*_templ.go</code>). The Go compiler only sees the generated
+          <code>*_templ.go</code> files &mdash; it has no awareness of <code>.templ</code> syntax.
+          If the generated files are absent or stale, the build fails with type errors that look
+          unrelated to templates.
+        </p>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table>
+            <thead><tr><th>Source file</th><th>Generated file</th></tr></thead>
+            <tbody>
+              <tr><td><code>templates/layout/base.templ</code></td><td><code>templates/layout/base_templ.go</code></td></tr>
+              <tr><td><code>templates/pages/index.templ</code></td><td><code>templates/pages/index_templ.go</code></td></tr>
+              <tr><td><code>templates/todo/item.templ</code></td><td><code>templates/todo/item_templ.go</code></td></tr>
+              <tr><td><code>templates/todo/list.templ</code></td><td><code>templates/todo/list_templ.go</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+          <strong>Rule:</strong> Run <code>templ generate</code> every time you edit a
+          <code>.templ</code> file. It is fast (under one second) and should become a reflex before
+          every <code>go run</code> or <code>go build</code>.
+        </div>
+      </section>
+
+      <!-- ============================================================
+           STEP 8: Run the server
+           ============================================================ -->
+      <section id="server">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">8</span>
+          <h2 class="text-2xl font-bold text-slate-900">Run the Server</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">Start the Go development server. This compiles and runs the binary in one step.</p>
+
+        <pre><code><span class="cm"># Run from to_do_project/ — .env is loaded automatically by godotenv</span>
+go run ./cmd/server</code></pre>
+
+        <p class="text-sm text-slate-500 mt-2">Or with Make:</p>
+        <pre><code><span class="cm"># Development mode (go run &mdash; no binary produced)</span>
+make dev
+
+<span class="cm"># Build then run the compiled binary</span>
+make run</code></pre>
+
+        <h3 class="text-base font-semibold mt-5 mb-2">Expected startup log output</h3>
+        <p class="text-sm text-slate-600 mb-2">
+          The server emits structured JSON logs (one object per line) to stdout.
+          You should see two lines on a successful start:
+        </p>
+        <pre><code>{"time":"2024-01-01T00:00:00Z","level":"INFO","msg":"database connected"}
+{"time":"2024-01-01T00:00:00Z","level":"INFO","msg":"server starting","addr":":8080"}</code></pre>
+
+        <h3 class="text-base font-semibold mt-5 mb-2">Common startup failures</h3>
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table>
+            <thead><tr><th>Error message</th><th>Cause</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>DATABASE_URL is required</code></td>
+                <td><code>.env</code> not copied or <code>DATABASE_URL</code> line missing</td>
+                <td>Run <code>cp .env.example .env</code> and check the file</td>
+              </tr>
+              <tr>
+                <td><code>ping postgres: ...</code></td>
+                <td>Postgres container not running or not yet healthy</td>
+                <td>Run <code>podman ps</code> and wait for <code>(healthy)</code> status</td>
+              </tr>
+              <tr>
+                <td>Build error mentioning <code>*_templ.go</code> or unknown type</td>
+                <td>Generated template files are missing or stale</td>
+                <td>Run <code>templ generate</code> first</td>
+              </tr>
+              <tr>
+                <td><code>listen tcp :8080: bind: address already in use</code></td>
+                <td>Port 8080 occupied by another process</td>
+                <td>Set <code>PORT=8081</code> (or another free port) in <code>.env</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           STEP 9: Verify it works
+           ============================================================ -->
+      <section id="verify">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">9</span>
+          <h2 class="text-2xl font-bold text-slate-900">Verify It Works</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">Confirm the server is responding correctly before moving on.</p>
+
+        <div class="space-y-6">
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Health endpoint</h3>
+            <pre><code><span class="cm"># In a new terminal tab (the server must be running)</span>
+curl -i http://localhost:8080/health</code></pre>
+            <p class="text-sm text-slate-600 mt-2 mb-2">Expected response:</p>
+            <pre><code>HTTP/1.1 200 OK
+Content-Type: text/plain; charset=UTF-8
+
+ok</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Landing page in a browser</h3>
+            <p class="text-sm text-slate-600 mb-2">
+              Open <code>http://localhost:8080</code> in your browser. You should see:
+            </p>
+            <ul class="text-sm text-slate-700 list-disc list-inside space-y-1 mb-4">
+              <li>An "Add" form at the top of the page with a text input and a blue "Add" button</li>
+              <li>A "No todos yet. Add one above!" empty-state message below the form</li>
+              <li>The page title "Todo" in the browser tab</li>
+            </ul>
+            <p class="text-sm text-slate-600 mb-2">
+              Add a todo using the form and verify it appears in the list without a full page reload
+              (the URL should not change). The terminal running the server should emit a request log
+              line like:
+            </p>
+            <pre><code>{"time":"...","level":"INFO","msg":"request","method":"POST","path":"/todos","status":200,"latency":"4ms","remote":"127.0.0.1"}
+{"time":"...","level":"INFO","msg":"todo created","id":1,"title":"My first todo"}</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">End-to-end checklist</h3>
+            <ul class="checklist text-sm text-slate-700 space-y-1">
+              <li><code>GET /health</code> returns HTTP 200 with body <code>ok</code></li>
+              <li><code>GET /</code> returns the landing page with the todo form</li>
+              <li>Submitting a valid title adds a new todo to the list (no page reload)</li>
+              <li>Clicking the checkbox toggles the todo (strikethrough appears/disappears)</li>
+              <li>Clicking Delete removes the todo after a browser confirm dialog</li>
+              <li>After deleting the last todo, the empty-state message reappears</li>
+              <li>All actions produce structured JSON log lines in the server terminal</li>
+            </ul>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           STEP 10: Stop & clean up
+           ============================================================ -->
+      <section id="cleanup">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">10</span>
+          <h2 class="text-2xl font-bold text-slate-900">Stop &amp; Clean Up</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">Shut down the server and database cleanly when you are done working.</p>
+
+        <div class="space-y-6">
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Stop the server</h3>
+            <p class="text-sm text-slate-600 mb-2">
+              In the terminal running <code>go run ./cmd/server</code>, press
+              <code>Ctrl+C</code>. The process exits cleanly.
+            </p>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Stop the database container</h3>
+            <pre><code><span class="cm"># Stop all services defined in compose.yml (data is preserved in the named volume)</span>
+podman-compose -f podman/compose.yml down</code></pre>
+            <p class="text-sm text-slate-500 mt-2">Or with Make:</p>
+            <pre><code>make down</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Optional: roll back migrations</h3>
+            <p class="text-sm text-slate-600 mb-2">
+              To drop the <code>todos</code> table (e.g. to test a clean re-run), roll back
+              one migration step:
+            </p>
+            <pre><code>goose -dir migrations postgres <span class="st">"$DATABASE_URL"</span> down</code></pre>
+            <p class="text-sm text-slate-500 mt-2">Or with Make:</p>
+            <pre><code>make db-rollback
+
+<span class="cm"># Roll back then re-apply in one step</span>
+make db-reset</code></pre>
+            <p class="text-sm text-slate-500 mt-2">
+              This runs the <code>-- +goose Down</code> block, which executes
+              <code>DROP TABLE IF EXISTS todos</code>. Run <code>goose up</code> (or <code>make db-migrate</code>) again to recreate it.
+            </p>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Optional: remove the Postgres data volume</h3>
+            <pre><code><span class="cm"># Remove the named volume (destroys all persisted data)</span>
+podman volume rm to_do_project_todo_pgdata</code></pre>
+            <div class="mt-2 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
+              <strong>Caution:</strong> This is irreversible. Any data you added while testing will
+              be permanently deleted. Only do this to start completely fresh.
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           STEP 11: Production build
+           ============================================================ -->
+      <section id="build">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">11</span>
+          <h2 class="text-2xl font-bold text-slate-900">Build for Production</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">Compile a self-contained binary instead of using <code>go run</code>.</p>
+
+        <div class="space-y-6">
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Compile the binary</h3>
+            <pre><code><span class="cm"># Run from to_do_project/ — output lands at bin/server</span>
+go build -o bin/server ./cmd/server</code></pre>
+            <p class="text-sm text-slate-500 mt-2">Or with Make:</p>
+            <pre><code>make build
+
+<span class="cm"># Build and run in one step</span>
+make run
+
+<span class="cm"># Build and start the full container stack</span>
+make up</code></pre>
+            <p class="text-sm text-slate-600 mt-2">
+              The binary is placed at <code>to_do_project/bin/server</code>. The <code>bin/</code>
+              directory is listed in <code>.gitignore</code> and is not committed.
+            </p>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Run the compiled binary</h3>
+            <pre><code><span class="cm"># Source .env first, then run the binary directly</span>
+<span class="kw">export</span> $(grep -v '^#' .env | xargs)
+./bin/server</code></pre>
+            <p class="text-sm text-slate-600 mt-2">
+              The binary reads <code>DATABASE_URL</code> and <code>PORT</code> from the environment.
+              It also attempts <code>godotenv.Load()</code> but a missing <code>.env</code> is not
+              an error, so you can supply vars via the process environment directly in production.
+            </p>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Build and run with Podman Compose (full stack)</h3>
+            <p class="text-sm text-slate-600 mb-2">
+              To run the entire stack (app + Postgres) as containers, use the Containerfile build.
+              This mirrors the production deployment path.
+            </p>
+            <pre><code><span class="cm"># Build the app image and start both services</span>
+podman-compose -f podman/compose.yml up --build
+
+<span class="cm"># To rebuild only the app image (after a code change)</span>
+podman-compose -f podman/compose.yml build app
+podman-compose -f podman/compose.yml up</code></pre>
+            <p class="text-sm text-slate-500 mt-2">
+              Note: the <code>app</code> container reads <code>DATABASE_URL</code> from the
+              <code>environment:</code> block in <code>compose.yml</code>, which uses the internal
+              Docker network hostname <code>db</code> (not <code>localhost</code>).
+            </p>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           STEP 12: Run tests
+           ============================================================ -->
+      <section id="tests">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white font-bold text-sm shrink-0">12</span>
+          <h2 class="text-2xl font-bold text-slate-900">Run Tests</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">The test suite covers handlers and templates. Run all tests regularly during development.</p>
+
+        <div class="space-y-6">
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Run all tests</h3>
+            <pre><code><span class="cm"># From to_do_project/ — runs every *_test.go file in all packages</span>
+go test ./...</code></pre>
+            <p class="text-sm text-slate-500 mt-2">Or with Make:</p>
+            <pre><code>make test
+
+<span class="cm"># Verbose output</span>
+make test-v</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Run tests for a specific package</h3>
+            <pre><code><span class="cm"># Handler tests only</span>
+go test ./internal/handler/...
+
+<span class="cm"># Template tests only</span>
+go test ./templates/...</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Run a single test by name</h3>
+            <pre><code><span class="cm"># -run accepts a regex matched against the test function name</span>
+go test ./internal/handler/... -run TestTodoCreate
+
+<span class="cm"># With verbose output (shows each test name and pass/fail)</span>
+go test -v ./internal/handler/... -run TestTodoCreate</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Lint the codebase</h3>
+            <p class="text-sm text-slate-600 mb-2">
+              If you have <code>golangci-lint</code> installed, run it before committing to catch
+              issues the compiler misses.
+            </p>
+            <pre><code>golangci-lint run</code></pre>
+            <p class="text-sm text-slate-500 mt-2">Or with Make:</p>
+            <pre><code>make lint
+
+<span class="cm"># Also run go vet</span>
+make vet</code></pre>
+            <p class="text-sm text-slate-500 mt-1">
+              Install: <code>go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest</code>
+            </p>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Development workflow summary</h3>
+            <p class="text-sm text-slate-600 mb-3">
+              The typical loop during development is:
+            </p>
+
+            <p class="text-sm font-medium text-slate-700 mb-1">Manual commands:</p>
+            <pre><code><span class="cm"># 1. Edit source or template files</span>
+<span class="cm"># 2. Regenerate templates if any .templ file changed</span>
+templ generate
+
+<span class="cm"># 3. Run tests</span>
+go test ./...
+
+<span class="cm"># 4. Restart the server</span>
+go run ./cmd/server
+
+<span class="cm"># 5. Verify in the browser</span></code></pre>
+
+            <p class="text-sm font-medium text-slate-700 mb-1 mt-4">With Make:</p>
+            <pre><code><span class="cm"># 1. Edit source or template files</span>
+<span class="cm"># 2. Regenerate templates if any .templ file changed</span>
+make generate
+
+<span class="cm"># 3. Run tests</span>
+make test
+
+<span class="cm"># 4. Restart the server (development mode)</span>
+make dev
+
+<span class="cm"># 5. Verify in the browser</span></code></pre>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Ports & URLs
+           ============================================================ -->
+      <section id="ports">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-green-600 text-white font-bold text-sm shrink-0">&#9654;</span>
+          <h2 class="text-2xl font-bold text-slate-900">Ports &amp; URLs</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">
+          Ports and endpoints exposed when the stack is running — via <code>make dev</code> (local) or
+          <code>make up</code> (full container stack).
+        </p>
+
+        <div class="space-y-6">
+
+          <article>
+            <h3 class="text-base font-semibold mb-3">Service ports</h3>
+            <div class="overflow-x-auto rounded-lg border border-slate-200">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Container name</th>
+                    <th>Host port</th>
+                    <th>Container port</th>
+                    <th>Configured by</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-medium">Go app</td>
+                    <td><code>app</code></td>
+                    <td><code>8080</code></td>
+                    <td><code>8080</code></td>
+                    <td><code>PORT=8080</code> in <code>.env</code></td>
+                  </tr>
+                  <tr>
+                    <td class="font-medium">PostgreSQL</td>
+                    <td><code>db</code></td>
+                    <td><code>5432</code></td>
+                    <td><code>5432</code></td>
+                    <td><code>podman/compose.yml</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-sm text-slate-500 mt-2">
+              To change the app port, update <code>PORT</code> in <code>.env</code> — the Makefile exports it automatically.
+            </p>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-3">Application URLs</h3>
+            <div class="overflow-x-auto rounded-lg border border-slate-200">
+              <table>
+                <thead>
+                  <tr>
+                    <th>URL</th>
+                    <th>Method</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a href="http://localhost:8080" class="text-indigo-600 hover:underline font-mono">http://localhost:8080</a></td>
+                    <td><code>GET</code></td>
+                    <td>Todo list landing page</td>
+                  </tr>
+                  <tr>
+                    <td><a href="http://localhost:8080/health" class="text-indigo-600 hover:underline font-mono">http://localhost:8080/health</a></td>
+                    <td><code>GET</code></td>
+                    <td>Health check — returns <code>ok</code> with HTTP 200</td>
+                  </tr>
+                  <tr>
+                    <td><code class="font-mono">http://localhost:8080/todos</code></td>
+                    <td><code>POST</code></td>
+                    <td>Create a todo (HTMX form submission)</td>
+                  </tr>
+                  <tr>
+                    <td><code class="font-mono">http://localhost:8080/todos/:id/toggle</code></td>
+                    <td><code>PUT</code></td>
+                    <td>Toggle todo completion (HTMX checkbox)</td>
+                  </tr>
+                  <tr>
+                    <td><code class="font-mono">http://localhost:8080/todos/:id</code></td>
+                    <td><code>DELETE</code></td>
+                    <td>Delete a todo (HTMX delete button)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-3">Database connection string</h3>
+            <p class="text-sm text-slate-600 mb-2">
+              When the Podman Compose stack is running, connect to Postgres from your host machine with:
+            </p>
+            <pre><code><span class="cm"># psql from host</span>
+psql postgres://todo:todo@localhost:5432/todo
+
+<span class="cm"># Or export and use goose</span>
+make db-status</code></pre>
+            <p class="text-sm text-slate-500 mt-2">
+              Credentials are set in <code>podman/compose.yml</code>:
+              user <code>todo</code>, password <code>todo</code>, database <code>todo</code>.
+              Change them in both <code>compose.yml</code> and <code>.env</code> for production.
+            </p>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: First-time setup script
+           ============================================================ -->
+      <section id="firstrun">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-green-600 text-white font-bold text-sm shrink-0">&#9654;</span>
+          <h2 class="text-2xl font-bold text-slate-900">First-time Setup</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">
+          Run this sequence exactly once on a fresh clone. Every command uses <code>make</code>.
+          Prerequisites (Go, Podman, templ CLI, goose CLI) must already be installed.
+        </p>
+
+        <div class="space-y-6">
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Step 1 — Enter the code directory</h3>
+            <pre><code>cd to_do_project</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Step 2 — Create your <code>.env</code> file</h3>
+            <p class="text-sm text-slate-600 mb-2">Copy the example and edit <code>DATABASE_URL</code> if needed (defaults match the Podman Compose service).</p>
+            <pre><code>cp .env.example .env</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Step 3 — Start the database container</h3>
+            <pre><code>make db-up</code></pre>
+            <p class="text-sm text-slate-500 mt-2">Wait ~5 seconds for the Postgres healthcheck to pass before the next step.</p>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Step 4 — Run migrations</h3>
+            <pre><code>make db-migrate</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Step 5 — Generate templates &amp; build</h3>
+            <pre><code>make all</code></pre>
+            <p class="text-sm text-slate-500 mt-2"><code>make all</code> runs <code>templ generate</code> then <code>go build</code> in one shot.</p>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Step 6 — Start the dev server</h3>
+            <pre><code>make dev</code></pre>
+            <p class="text-sm text-slate-500 mt-2">Open <code>http://localhost:8080</code> in your browser. You should see the empty todo list.</p>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2">Complete first-time script (copy-paste)</h3>
+            <p class="text-sm text-slate-600 mb-2">From the repo root:</p>
+            <pre><code><span class="cm"># 1. Enter the code directory</span>
+cd to_do_project
+
+<span class="cm"># 2. Create your env file (edit DATABASE_URL if your Postgres differs)</span>
+cp .env.example .env
+
+<span class="cm"># 3. Start Postgres</span>
+make db-up
+
+<span class="cm"># 4. Wait for healthcheck, then run migrations</span>
+make db-migrate
+
+<span class="cm"># 5. Generate templates and compile</span>
+make all
+
+<span class="cm"># 6. Start the dev server</span>
+make dev</code></pre>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Incremental dev loop
+           ============================================================ -->
+      <section id="devloop">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-green-600 text-white font-bold text-sm shrink-0">&#9654;</span>
+          <h2 class="text-2xl font-bold text-slate-900">Incremental Dev Loop</h2>
+        </div>
+        <p class="text-slate-500 text-sm mb-5 ml-11">
+          Daily workflow once the project is already set up. The database container is assumed to be running.
+          If it is not, run <code>make db-up</code> first.
+        </p>
+
+        <div class="space-y-8">
+
+          <article>
+            <h3 class="text-base font-semibold mb-3">Scenario A — Editing Go source only (no <code>.templ</code> changes)</h3>
+            <pre><code><span class="cm"># Just restart the dev server — no templ regeneration needed</span>
+make dev</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-3">Scenario B — Editing a <code>.templ</code> file</h3>
+            <pre><code><span class="cm"># Regenerate Go code from the changed .templ file, then restart</span>
+make generate
+make dev
+
+<span class="cm"># Or in one step (generate is a prerequisite of dev)</span>
+make dev</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-3">Scenario C — Adding a new database migration</h3>
+            <pre><code><span class="cm"># Create the migration file manually in migrations/</span>
+<span class="cm"># Filename format: YYYYMMDDHHmmSS_description.sql</span>
+
+<span class="cm"># Apply it</span>
+make db-migrate
+
+<span class="cm"># Check it applied correctly</span>
+make db-status
+
+<span class="cm"># If something is wrong, roll back and fix</span>
+make db-rollback</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-3">Scenario D — Before committing: test &amp; lint</h3>
+            <pre><code>make test
+make vet
+make lint</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-3">Scenario E — Tearing down &amp; starting fresh</h3>
+            <pre><code><span class="cm"># Stop everything</span>
+make down
+
+<span class="cm"># Wipe migrations and re-apply from scratch</span>
+make db-reset
+
+<span class="cm"># Remove compiled binary</span>
+make clean</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-3">At-a-glance cheat sheet</h3>
+            <div class="overflow-x-auto rounded-lg border border-slate-200">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Situation</th>
+                    <th>Command</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Restart server (Go changes only)</td><td><code>make dev</code></td></tr>
+                  <tr><td>Edited a <code>.templ</code> file</td><td><code>make generate &amp;&amp; make dev</code></td></tr>
+                  <tr><td>Apply a new migration</td><td><code>make db-migrate</code></td></tr>
+                  <tr><td>Check migration state</td><td><code>make db-status</code></td></tr>
+                  <tr><td>Roll back last migration</td><td><code>make db-rollback</code></td></tr>
+                  <tr><td>Run all tests</td><td><code>make test</code></td></tr>
+                  <tr><td>Lint before commit</td><td><code>make vet &amp;&amp; make lint</code></td></tr>
+                  <tr><td>Compile production binary</td><td><code>make build</code></td></tr>
+                  <tr><td>Full container stack</td><td><code>make up</code></td></tr>
+                  <tr><td>Tear everything down</td><td><code>make down</code></td></tr>
+                  <tr><td>See all targets</td><td><code>make help</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-16 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-400">
+    Go HTMX Todo List &mdash; Running the Project &mdash; module <code>github.com/tejeshwarsingh/todo</code>
+  </footer>
+
+</body>
+</html>

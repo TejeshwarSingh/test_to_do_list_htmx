@@ -1,0 +1,4 @@
+- [Go toolchain quirk on this host](go-toolchain-quirk.md) — `/snap/bin/go` is a snap symlink that swallows stdout; use `/snap/go/current/bin/go`
+- [Module layout](module-layout.md) — Go module root is `to_do_project/`, NOT the repo root
+- [HTMX empty-state pattern](htmx-empty-state-pattern.md) — Delete handler uses `HX-Retarget` header (Option A from spec 006)
+- [templ render helper](templ-render-helper.md) — shared `render(c, status, component)` helper in `internal/handler/todo.go` sets Content-Type + status + Render

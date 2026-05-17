@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Structure Guide &mdash; Go HTMX Todo List</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, sans-serif; }
+
+    pre {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: 0.5rem;
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      margin: 1rem 0;
+    }
+    code {
+      font-family: ui-monospace, "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    p code, li code, td code, th code {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-radius: 0.25rem;
+      padding: 0.125rem 0.375rem;
+      font-size: 0.8125rem;
+    }
+
+    .kw  { color: #cba6f7; }
+    .cm  { color: #6c7086; font-style: italic; }
+    .st  { color: #a6e3a1; }
+    .fn  { color: #89b4fa; }
+    .ty  { color: #f9e2af; }
+    .op  { color: #89dceb; }
+    .nu  { color: #fab387; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f8fafc; text-align: left; padding: 0.5rem 0.75rem; font-weight: 600; font-size: 0.875rem; }
+    td { padding: 0.5rem 0.75rem; font-size: 0.875rem; vertical-align: top; }
+    tr { border-bottom: 1px solid #e2e8f0; }
+
+    .checklist li { list-style: none; padding-left: 0; display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.4rem; }
+    .checklist li::before { content: "☐"; color: #94a3b8; flex-shrink: 0; line-height: 1.5; }
+
+    .flow {
+      background: #0f172a;
+      color: #94a3b8;
+      border-left: 3px solid #6366f1;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar { position: sticky; top: 2rem; max-height: calc(100vh - 4rem); overflow-y: auto; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+  <!-- Top banner -->
+  <header class="bg-indigo-700 text-white px-6 py-8 shadow-md">
+    <div class="max-w-5xl mx-auto">
+      <h1 class="text-3xl font-bold tracking-tight">Project Structure Guide &mdash; Go HTMX Todo List</h1>
+      <p class="mt-2 text-indigo-200 text-base">A complete map of every folder and file in <code class="bg-indigo-600 text-indigo-100 rounded px-1.5 py-0.5 text-sm">to_do_project/</code> and its role in the architecture.</p>
+    </div>
+  </header>
+
+  <div class="max-w-5xl mx-auto px-4 py-10 lg:flex lg:gap-10">
+
+    <!-- Sidebar navigation -->
+    <nav class="sidebar shrink-0 w-56 hidden lg:block text-sm">
+      <p class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">Contents</p>
+      <ol class="space-y-1.5 text-slate-600">
+        <li><a href="#overview"     class="hover:text-indigo-600 transition-colors">Overview</a></li>
+        <li><a href="#layout"       class="hover:text-indigo-600 transition-colors">Top-level layout</a></li>
+        <li><a href="#entrypoint"   class="hover:text-indigo-600 transition-colors">Entrypoint</a></li>
+        <li><a href="#config"       class="hover:text-indigo-600 transition-colors">Configuration layer</a></li>
+        <li><a href="#handlers"     class="hover:text-indigo-600 transition-colors">Handler layer</a></li>
+        <li><a href="#domain"       class="hover:text-indigo-600 transition-colors">Domain layer</a></li>
+        <li><a href="#templates"    class="hover:text-indigo-600 transition-colors">Template layer</a></li>
+        <li><a href="#migrations"   class="hover:text-indigo-600 transition-colors">Migrations</a></li>
+        <li><a href="#container"    class="hover:text-indigo-600 transition-colors">Container config</a></li>
+        <li><a href="#artefacts"    class="hover:text-indigo-600 transition-colors">Generated artefacts</a></li>
+      </ol>
+    </nav>
+
+    <!-- Main content -->
+    <main class="min-w-0 flex-1 space-y-14">
+
+      <!-- ============================================================
+           SECTION: Overview
+           ============================================================ -->
+      <section id="overview">
+        <h2 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-5">Overview</h2>
+        <p class="mb-4">
+          The repository has a two-level layout. The <strong>repo root</strong> holds specs, documentation,
+          and tooling files. All application code lives inside the <strong><code>to_do_project/</code></strong>
+          subfolder, which is a self-contained Go module (<code>github.com/tejeshwarsingh/todo</code>).
+          Running any Go command (<code>go run</code>, <code>go build</code>, <code>go test</code>) must
+          be done from inside <code>to_do_project/</code>.
+        </p>
+        <p class="mb-4">
+          The project is a spec-driven learning exercise. Each feature was implemented only after writing
+          a spec in <code>docs/specs/</code>, making every architectural decision deliberate and traceable.
+          The result is a full-stack CRUD Todo application where all interactivity is driven by
+          <strong>HTMX partial swaps</strong> &mdash; no client-side JavaScript framework, no bundler,
+          no frontend build step.
+        </p>
+
+        <h3 class="text-lg font-semibold mb-3">Module identity</h3>
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table>
+            <thead><tr><th>Field</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td class="font-medium">Module path</td><td><code>github.com/tejeshwarsingh/todo</code></td></tr>
+              <tr><td class="font-medium">Go version</td><td><code>1.26.2</code> (declared in <code>go.mod</code>)</td></tr>
+              <tr><td class="font-medium">Code root</td><td><code>to_do_project/</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Top-level layout
+           ============================================================ -->
+      <section id="layout">
+        <h2 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-5">Top-level Layout</h2>
+        <p class="mb-4 text-sm text-slate-600">
+          Every path below is relative to <code>to_do_project/</code>. Files generated automatically
+          (<code>*_templ.go</code>, <code>bin/server</code>, <code>go.sum</code>) are called out
+          separately in the <a href="#artefacts" class="text-indigo-600 hover:underline">Generated artefacts</a> section.
+        </p>
+        <pre><code>to_do_project/
+<span class="cm">├── cmd/server/</span>
+<span class="fn">│   └── main.go</span>              <span class="cm"># Application entrypoint — wires every component</span>
+<span class="cm">│</span>
+<span class="cm">├── internal/</span>
+<span class="cm">│   ├── config/</span>
+<span class="fn">│   │   └── config.go</span>        <span class="cm"># Reads PORT + DATABASE_URL from env via godotenv</span>
+<span class="cm">│   ├── db/</span>
+<span class="fn">│   │   └── db.go</span>            <span class="cm"># Opens pgxpool, pings DB, fails fast on error</span>
+<span class="cm">│   ├── handler/</span>
+<span class="fn">│   │   ├── health.go</span>        <span class="cm"># GET /health → 200 "ok"</span>
+<span class="fn">│   │   ├── health_test.go</span>   <span class="cm"># Unit test for health endpoint</span>
+<span class="fn">│   │   ├── middleware.go</span>    <span class="cm"># SlogRequestLogger — structured request logging middleware</span>
+<span class="fn">│   │   ├── todo.go</span>          <span class="cm"># All todo HTTP handlers: Index, Create, Toggle, Delete</span>
+<span class="fn">│   │   └── todo_test.go</span>     <span class="cm"># Handler-level tests</span>
+<span class="cm">│   ├── model/</span>
+<span class="fn">│   │   └── todo.go</span>          <span class="cm"># Todo domain struct (ID, Title, Completed, CreatedAt, UpdatedAt)</span>
+<span class="cm">│   └── repository/</span>
+<span class="fn">│       └── todo_repo.go</span>     <span class="cm"># List, Create, Toggle, Delete, CountAll — raw SQL via pgx/v5</span>
+<span class="cm">│</span>
+<span class="cm">├── templates/</span>
+<span class="cm">│   ├── layout/</span>
+<span class="fn">│   │   ├── base.templ</span>       <span class="cm"># HTML shell — loads HTMX, Tailwind, Preline via CDN</span>
+<span class="fn">│   │   └── base_templ.go</span>    <span class="cm"># Generated by templ generate</span>
+<span class="cm">│   ├── pages/</span>
+<span class="fn">│   │   ├── index.templ</span>      <span class="cm"># Full landing page: layout.Base → CreateForm + todo.List</span>
+<span class="fn">│   │   └── index_templ.go</span>   <span class="cm"># Generated by templ generate</span>
+<span class="cm">│   └── todo/</span>
+<span class="fn">│       ├── item.templ</span>       <span class="cm"># Single &lt;li&gt; row — HTMX partial for Toggle</span>
+<span class="fn">│       ├── item_templ.go</span>    <span class="cm"># Generated by templ generate</span>
+<span class="fn">│       ├── list.templ</span>       <span class="cm"># #todo-list block — HTMX partial for Create/Delete</span>
+<span class="fn">│       ├── list_templ.go</span>    <span class="cm"># Generated by templ generate</span>
+<span class="fn">│       └── list_test.go</span>     <span class="cm"># Template-level tests</span>
+<span class="cm">│</span>
+<span class="cm">├── migrations/</span>
+<span class="fn">│   └── 20240101000000_create_todos.sql</span>   <span class="cm"># Goose Up/Down for todos table</span>
+<span class="cm">│</span>
+<span class="cm">├── podman/</span>
+<span class="fn">│   ├── Containerfile</span>        <span class="cm"># Multi-stage Go build → Alpine runtime image</span>
+<span class="fn">│   └── compose.yml</span>          <span class="cm"># app + postgres:16-alpine services</span>
+<span class="cm">│</span>
+<span class="cm">├── static/</span>                  <span class="cm"># (empty) compiled CSS/JS assets land here</span>
+<span class="cm">├── bin/server</span>               <span class="cm"># Compiled binary (go build output — not committed)</span>
+<span class="fn">├── .env.example</span>             <span class="cm"># Template for PORT and DATABASE_URL</span>
+<span class="fn">├── .gitignore</span>
+<span class="fn">├── go.mod</span>                   <span class="cm"># Module declaration and direct dependencies</span>
+<span class="fn">└── go.sum</span>                   <span class="cm"># Dependency checksums (generated, do not hand-edit)</span></code></pre>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Entrypoint
+           ============================================================ -->
+      <section id="entrypoint">
+        <h2 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-5">Entrypoint &mdash; <code>cmd/server/main.go</code></h2>
+        <p class="mb-4 text-sm text-slate-600">
+          <code>cmd/server/main.go</code> is the only binary in the module. It owns the startup sequence,
+          wires every dependency together, and delegates the actual work to typed constructors in
+          <code>internal/</code>. The logic is split into two functions: <code>main()</code> initialises the
+          logger and calls <code>run()</code>; <code>run()</code> does everything else so it can return a
+          clean <code>error</code> instead of calling <code>os.Exit</code> everywhere.
+        </p>
+
+        <h3 class="text-base font-semibold mb-2">Startup sequence</h3>
+        <pre class="flow"><code>main()
+  1. Create slog.JSONHandler → install as slog.Default()
+  2. Call run(logger)
+     a. config.Load()         → reads PORT + DATABASE_URL (via godotenv)
+     b. db.Open(ctx, url)     → pgxpool.New + Ping, 10-second deadline
+     c. echo.New()            → HideBanner, HidePort
+     d. e.Use(SlogRequestLogger) → structured middleware
+     e. Register routes:
+          GET  /health            → health.Check
+          GET  /                  → todoHandler.Index
+          POST /todos             → todoHandler.Create
+          PUT  /todos/:id/toggle  → todoHandler.Toggle
+          DELETE /todos/:id       → todoHandler.Delete
+     f. e.Start(":PORT")      → blocks until shutdown</code></pre>
+
+        <h3 class="text-base font-semibold mt-6 mb-2">Key imports</h3>
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table>
+            <thead><tr><th>Import</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>github.com/labstack/echo/v4</code></td><td>HTTP router and middleware framework</td></tr>
+              <tr><td><code>github.com/tejeshwarsingh/todo/internal/config</code></td><td>Reads PORT and DATABASE_URL from env</td></tr>
+              <tr><td><code>github.com/tejeshwarsingh/todo/internal/db</code></td><td>Opens and pings the pgxpool connection</td></tr>
+              <tr><td><code>github.com/tejeshwarsingh/todo/internal/handler</code></td><td>All HTTP handler types and middleware</td></tr>
+              <tr><td><code>github.com/tejeshwarsingh/todo/internal/repository</code></td><td>Database access layer</td></tr>
+              <tr><td><code>log/slog</code> (stdlib)</td><td>Structured JSON logging — no third-party logger</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="text-base font-semibold mt-6 mb-2">Actual source</h3>
+        <pre><code><span class="kw">func</span> <span class="fn">main</span>() {
+    logger := slog.<span class="fn">New</span>(slog.<span class="fn">NewJSONHandler</span>(os.Stdout, &amp;slog.<span class="ty">HandlerOptions</span>{
+        Level: slog.LevelInfo,
+    }))
+    slog.<span class="fn">SetDefault</span>(logger)
+
+    <span class="kw">if</span> err := <span class="fn">run</span>(logger); err != <span class="kw">nil</span> {
+        logger.<span class="fn">Error</span>(<span class="st">"server fatal"</span>, <span class="st">"err"</span>, err)
+        os.<span class="fn">Exit</span>(<span class="nu">1</span>)
+    }
+}
+
+<span class="kw">func</span> <span class="fn">run</span>(logger *<span class="ty">slog.Logger</span>) <span class="ty">error</span> {
+    cfg, err := config.<span class="fn">Load</span>()
+    <span class="kw">if</span> err != <span class="kw">nil</span> { <span class="kw">return</span> err }
+
+    ctx, cancel := context.<span class="fn">WithTimeout</span>(context.<span class="fn">Background</span>(), <span class="nu">10</span>*time.Second)
+    <span class="kw">defer</span> <span class="fn">cancel</span>()
+
+    pool, err := db.<span class="fn">Open</span>(ctx, cfg.DatabaseURL)
+    <span class="kw">if</span> err != <span class="kw">nil</span> { <span class="kw">return</span> err }
+    <span class="kw">defer</span> pool.<span class="fn">Close</span>()
+    logger.<span class="fn">Info</span>(<span class="st">"database connected"</span>)
+
+    e := echo.<span class="fn">New</span>()
+    e.HideBanner = <span class="kw">true</span>
+    e.HidePort = <span class="kw">true</span>
+    e.<span class="fn">Use</span>(handler.<span class="fn">SlogRequestLogger</span>(logger))
+
+    health := handler.<span class="fn">NewHealthHandler</span>(logger)
+    e.<span class="fn">GET</span>(<span class="st">"/health"</span>, health.Check)
+
+    todoRepo := repository.<span class="fn">NewTodoRepository</span>(pool)
+    todoHandler := handler.<span class="fn">NewTodoHandler</span>(todoRepo, logger)
+    e.<span class="fn">GET</span>(<span class="st">"/"</span>, todoHandler.Index)
+    e.<span class="fn">POST</span>(<span class="st">"/todos"</span>, todoHandler.Create)
+    e.<span class="fn">PUT</span>(<span class="st">"/todos/:id/toggle"</span>, todoHandler.Toggle)
+    e.<span class="fn">DELETE</span>(<span class="st">"/todos/:id"</span>, todoHandler.Delete)
+
+    logger.<span class="fn">Info</span>(<span class="st">"server starting"</span>, <span class="st">"addr"</span>, <span class="st">":"</span>+cfg.Port)
+    <span class="kw">if</span> err := e.<span class="fn">Start</span>(<span class="st">":"</span> + cfg.Port); err != <span class="kw">nil</span> &amp;&amp; !errors.<span class="fn">Is</span>(err, http.ErrServerClosed) {
+        <span class="kw">return</span> err
+    }
+    <span class="kw">return</span> <span class="kw">nil</span>
+}</code></pre>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Configuration layer
+           ============================================================ -->
+      <section id="config">
+        <h2 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-5">Configuration Layer</h2>
+
+        <div class="space-y-8">
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>internal/config/config.go</code></h3>
+            <p class="text-sm text-slate-600 mb-3">
+              Reads runtime configuration from environment variables. A <code>.env</code> file in the working
+              directory is loaded automatically via <code>godotenv</code> (missing file is silently ignored so
+              production deployments can supply env vars directly from the orchestrator). The only required
+              variable is <code>DATABASE_URL</code>; if it is absent the function returns
+              <code>ErrMissingDatabaseURL</code> and startup aborts.
+            </p>
+
+            <div class="overflow-x-auto rounded-lg border border-slate-200 mb-4">
+              <table>
+                <thead><tr><th>Variable</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><code>DATABASE_URL</code></td>
+                    <td>Yes</td>
+                    <td>&mdash;</td>
+                    <td>libpq connection string for PostgreSQL (e.g. <code>postgres://todo:todo@localhost:5432/todo?sslmode=disable</code>)</td>
+                  </tr>
+                  <tr>
+                    <td><code>PORT</code></td>
+                    <td>No</td>
+                    <td><code>8080</code></td>
+                    <td>TCP port the HTTP server listens on</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <pre><code><span class="kw">type</span> <span class="ty">Config</span> <span class="kw">struct</span> {
+    Port        <span class="ty">string</span>
+    DatabaseURL <span class="ty">string</span>
+}
+
+<span class="kw">var</span> <span class="ty">ErrMissingDatabaseURL</span> = errors.<span class="fn">New</span>(<span class="st">"DATABASE_URL is required"</span>)
+
+<span class="kw">func</span> <span class="fn">Load</span>() (<span class="ty">Config</span>, <span class="ty">error</span>) {
+    _ = godotenv.<span class="fn">Load</span>()   <span class="cm">// best-effort; missing file is not an error</span>
+    cfg := <span class="ty">Config</span>{
+        Port:        <span class="fn">getEnvDefault</span>(<span class="st">"PORT"</span>, <span class="st">"8080"</span>),
+        DatabaseURL: os.<span class="fn">Getenv</span>(<span class="st">"DATABASE_URL"</span>),
+    }
+    <span class="kw">if</span> cfg.DatabaseURL == <span class="st">""</span> {
+        <span class="kw">return</span> <span class="ty">Config</span>{}, <span class="ty">ErrMissingDatabaseURL</span>
+    }
+    <span class="kw">return</span> cfg, <span class="kw">nil</span>
+}</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>internal/db/db.go</code></h3>
+            <p class="text-sm text-slate-600 mb-3">
+              Opens a <code>pgxpool.Pool</code> (shared across all request goroutines) and immediately
+              <code>Ping</code>s the database. If the ping fails the pool is closed and the error is returned
+              to <code>main</code>, which calls <code>os.Exit(1)</code>. The caller applies a 10-second
+              deadline so a hung firewall rule cannot stall the process indefinitely.
+            </p>
+            <pre><code><span class="kw">func</span> <span class="fn">Open</span>(ctx <span class="ty">context.Context</span>, databaseURL <span class="ty">string</span>) (*<span class="ty">pgxpool.Pool</span>, <span class="ty">error</span>) {
+    pool, err := pgxpool.<span class="fn">New</span>(ctx, databaseURL)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return</span> <span class="kw">nil</span>, fmt.<span class="fn">Errorf</span>(<span class="st">"open pgx pool: %w"</span>, err)
+    }
+    <span class="kw">if</span> err := pool.<span class="fn">Ping</span>(ctx); err != <span class="kw">nil</span> {
+        pool.<span class="fn">Close</span>()
+        <span class="kw">return</span> <span class="kw">nil</span>, fmt.<span class="fn">Errorf</span>(<span class="st">"ping postgres: %w"</span>, err)
+    }
+    <span class="kw">return</span> pool, <span class="kw">nil</span>
+}</code></pre>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Handler layer
+           ============================================================ -->
+      <section id="handlers">
+        <h2 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-5">Handler Layer &mdash; <code>internal/handler/</code></h2>
+        <p class="mb-4 text-sm text-slate-600">
+          Handlers translate HTTP requests into repository calls and templ components into HTTP responses.
+          No SQL lives here &mdash; that is the repository's job. All handlers receive dependencies
+          through constructor injection (<code>NewXxxHandler(repo, logger)</code>).
+        </p>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-200 mb-8">
+          <table>
+            <thead>
+              <tr><th>File</th><th>Type</th><th>Routes</th><th>Response type</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>health.go</code></td>
+                <td><code>HealthHandler</code></td>
+                <td><code>GET /health</code></td>
+                <td>Plain text <code>"ok"</code></td>
+              </tr>
+              <tr>
+                <td><code>middleware.go</code></td>
+                <td><code>SlogRequestLogger</code></td>
+                <td>&mdash; (middleware)</td>
+                <td>Adds one structured log line per request</td>
+              </tr>
+              <tr>
+                <td><code>todo.go</code></td>
+                <td><code>TodoHandler</code></td>
+                <td><code>GET /</code>, <code>POST /todos</code>, <code>PUT /todos/:id/toggle</code>, <code>DELETE /todos/:id</code></td>
+                <td>Full-page HTML or HTMX partials</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="space-y-10">
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>health.go</code> &mdash; <code>HealthHandler</code></h3>
+            <p class="text-sm text-slate-600 mb-3">
+              Intentionally dependency-free. A successful response means the HTTP server process is alive.
+              Database connectivity is proven separately at startup (in <code>db.Open</code>), not on every
+              health check, so there is no DB query here.
+            </p>
+            <pre><code><span class="kw">func</span> (h *<span class="ty">HealthHandler</span>) <span class="fn">Check</span>(c <span class="ty">echo.Context</span>) <span class="ty">error</span> {
+    <span class="kw">return</span> c.<span class="fn">String</span>(http.StatusOK, <span class="st">"ok"</span>)
+}</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>middleware.go</code> &mdash; <code>SlogRequestLogger</code></h3>
+            <p class="text-sm text-slate-600 mb-3">
+              Replaces Echo's built-in logger with a <code>slog.Info("request", ...)</code> call per request.
+              Fields logged: <code>method</code>, <code>path</code>, <code>status</code>, <code>latency</code>,
+              <code>remote</code>. The middleware wraps the downstream handler, so the status code is captured
+              <em>after</em> Echo's error handler has set it, giving accurate codes even for error responses.
+            </p>
+            <pre><code><span class="kw">func</span> <span class="fn">SlogRequestLogger</span>(logger *<span class="ty">slog.Logger</span>) <span class="ty">echo.MiddlewareFunc</span> {
+    <span class="kw">return func</span>(next <span class="ty">echo.HandlerFunc</span>) <span class="ty">echo.HandlerFunc</span> {
+        <span class="kw">return func</span>(c <span class="ty">echo.Context</span>) <span class="ty">error</span> {
+            start := time.<span class="fn">Now</span>()
+            err := <span class="fn">next</span>(c)
+            logger.<span class="fn">Info</span>(<span class="st">"request"</span>,
+                <span class="st">"method"</span>,  c.<span class="fn">Request</span>().<span class="fn">Method</span>,
+                <span class="st">"path"</span>,    c.<span class="fn">Request</span>().<span class="fn">RequestURI</span>,
+                <span class="st">"status"</span>,  c.<span class="fn">Response</span>().<span class="fn">Status</span>,
+                <span class="st">"latency"</span>, time.<span class="fn">Since</span>(start).<span class="fn">String</span>(),
+                <span class="st">"remote"</span>,  c.<span class="fn">RealIP</span>(),
+            )
+            <span class="kw">return</span> err
+        }
+    }
+}</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>todo.go</code> &mdash; <code>TodoHandler</code></h3>
+            <p class="text-sm text-slate-600 mb-3">
+              Owns four HTTP methods. All share a private <code>render</code> helper that sets
+              <code>Content-Type: text/html; charset=UTF-8</code> before writing a templ component.
+            </p>
+
+            <div class="overflow-x-auto rounded-lg border border-slate-200 mb-4">
+              <table>
+                <thead>
+                  <tr><th>Method</th><th>Path</th><th>Handler</th><th>Returns</th><th>slog level</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>GET</code></td>
+                    <td><code>/</code></td>
+                    <td><code>Index</code></td>
+                    <td>Full page (<code>pages.Index</code>)</td>
+                    <td><code>Error</code> on DB failure</td>
+                  </tr>
+                  <tr>
+                    <td><code>POST</code></td>
+                    <td><code>/todos</code></td>
+                    <td><code>Create</code></td>
+                    <td>Updated <code>#todo-list</code> partial on success; <code>CreateForm</code> with error on 422</td>
+                    <td><code>Warn</code> on validation, <code>Info</code> on success, <code>Error</code> on DB failure</td>
+                  </tr>
+                  <tr>
+                    <td><code>PUT</code></td>
+                    <td><code>/todos/:id/toggle</code></td>
+                    <td><code>Toggle</code></td>
+                    <td>Single <code>&lt;li&gt;</code> partial (<code>todo.Item</code>)</td>
+                    <td><code>Warn</code> on 404, <code>Info</code> on success, <code>Error</code> on DB failure</td>
+                  </tr>
+                  <tr>
+                    <td><code>DELETE</code></td>
+                    <td><code>/todos/:id</code></td>
+                    <td><code>Delete</code></td>
+                    <td>Empty 200 (normal) or <code>#todo-list</code> partial with <code>HX-Retarget</code> (last item)</td>
+                    <td><code>Warn</code> on 404, <code>Info</code> on success, <code>Error</code> on DB failure</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 class="text-sm font-semibold mt-4 mb-2">Validation (<code>validateTitle</code>)</h4>
+            <p class="text-sm text-slate-600 mb-2">
+              Title is validated before any DB call. The rules mirror the <code>CHECK</code> constraint
+              on the <code>todos</code> table &mdash; enforced here to give the user a 422 with a precise
+              error message rather than a 500 if the DB rejects the row.
+            </p>
+            <pre><code><span class="cm">// maxTitleLen mirrors CHECK constraint: char_length(title) BETWEEN 1 AND 255</span>
+<span class="kw">const</span> maxTitleLen = <span class="nu">255</span>
+
+<span class="kw">func</span> <span class="fn">validateTitle</span>(title <span class="ty">string</span>) (<span class="ty">string</span>, <span class="ty">bool</span>) {
+    <span class="kw">if</span> title == <span class="st">""</span> {
+        <span class="kw">return</span> <span class="st">"Title cannot be empty."</span>, <span class="kw">false</span>
+    }
+    <span class="kw">if</span> utf8.<span class="fn">RuneCountInString</span>(title) &gt; maxTitleLen {
+        <span class="kw">return</span> <span class="st">"Title must be 255 characters or fewer."</span>, <span class="kw">false</span>
+    }
+    <span class="kw">return</span> <span class="st">""</span>, <span class="kw">true</span>
+}</code></pre>
+
+            <h4 class="text-sm font-semibold mt-4 mb-2">Empty-state handling on Delete</h4>
+            <p class="text-sm text-slate-600 mb-2">
+              After a successful delete, the handler calls <code>CountAll</code>. If the table is now
+              empty it sets <code>HX-Retarget: #todo-list</code> and <code>HX-Reswap: outerHTML</code>
+              response headers, then returns the full <code>todo.List</code> partial (which renders the
+              empty-state message). HTMX honours these headers and swaps the whole list block instead
+              of the now-gone <code>&lt;li&gt;</code>.
+            </p>
+
+            <h4 class="text-sm font-semibold mt-4 mb-2">Logging conventions enforced in this file</h4>
+            <div class="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+              <ul class="space-y-1 list-disc list-inside">
+                <li><code>slog.Info</code> for successful mutations: <code>"todo created"</code>, <code>"todo toggled"</code>, <code>"todo deleted"</code></li>
+                <li><code>slog.Warn</code> for expected misses: <code>"todo toggle not found"</code>, <code>"todo delete not found"</code></li>
+                <li><code>slog.Error("msg", "err", err)</code> for unexpected DB failures &mdash; the error is always a structured attribute, never interpolated into the message string</li>
+                <li>No <code>fmt.Println</code> or <code>log.Print</code> anywhere in this package</li>
+              </ul>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Domain layer
+           ============================================================ -->
+      <section id="domain">
+        <h2 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-5">Domain Layer &mdash; <code>internal/model/</code> &amp; <code>internal/repository/</code></h2>
+
+        <div class="space-y-10">
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>internal/model/todo.go</code> &mdash; <code>Todo</code> struct</h3>
+            <p class="text-sm text-slate-600 mb-3">
+              The single domain type. Field order mirrors the column order in the migration so the
+              positional scan in the repository (<code>scanTodo</code>) is easy to keep in sync.
+              No ORM, no struct tags for third-party libraries.
+            </p>
+            <pre><code><span class="kw">type</span> <span class="ty">Todo</span> <span class="kw">struct</span> {
+    ID        <span class="ty">int64</span>
+    Title     <span class="ty">string</span>
+    Completed <span class="ty">bool</span>
+    CreatedAt <span class="ty">time.Time</span>
+    UpdatedAt <span class="ty">time.Time</span>
+}</code></pre>
+
+            <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200">
+              <table>
+                <thead><tr><th>Field</th><th>Go type</th><th>DB column</th><th>Notes</th></tr></thead>
+                <tbody>
+                  <tr><td><code>ID</code></td><td><code>int64</code></td><td><code>BIGSERIAL PRIMARY KEY</code></td><td>Auto-assigned by Postgres</td></tr>
+                  <tr><td><code>Title</code></td><td><code>string</code></td><td><code>TEXT NOT NULL</code></td><td>1–255 chars, enforced by CHECK constraint and handler validation</td></tr>
+                  <tr><td><code>Completed</code></td><td><code>bool</code></td><td><code>BOOLEAN NOT NULL DEFAULT FALSE</code></td><td>Toggled by <code>PUT /todos/:id/toggle</code></td></tr>
+                  <tr><td><code>CreatedAt</code></td><td><code>time.Time</code></td><td><code>TIMESTAMPTZ NOT NULL DEFAULT NOW()</code></td><td>Set once at insert</td></tr>
+                  <tr><td><code>UpdatedAt</code></td><td><code>time.Time</code></td><td><code>TIMESTAMPTZ NOT NULL DEFAULT NOW()</code></td><td>Bumped by Toggle via <code>updated_at = NOW()</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>internal/repository/todo_repo.go</code> &mdash; <code>TodoRepository</code></h3>
+            <p class="text-sm text-slate-600 mb-3">
+              The only layer permitted to issue SQL. Uses raw <code>pgx/v5</code> queries &mdash; no ORM.
+              Every method accepts a <code>context.Context</code> so the caller can cancel or time-out the
+              DB round-trip. Raw <code>pgx</code> errors are wrapped with <code>%w</code> and, where relevant,
+              translated to the sentinel <code>ErrNotFound</code> so handlers can map them to HTTP 404
+              without importing <code>pgx</code>.
+            </p>
+
+            <div class="overflow-x-auto rounded-lg border border-slate-200 mb-6">
+              <table>
+                <thead><tr><th>Method</th><th>SQL</th><th>Returns</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><code>List(ctx)</code></td>
+                    <td><code>SELECT id, title, completed, created_at, updated_at FROM todos ORDER BY created_at DESC, id DESC</code></td>
+                    <td><code>[]model.Todo</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>Create(ctx, title)</code></td>
+                    <td><code>INSERT INTO todos (title) VALUES ($1) RETURNING ...</code></td>
+                    <td><code>model.Todo</code> with DB-assigned fields</td>
+                  </tr>
+                  <tr>
+                    <td><code>Toggle(ctx, id)</code></td>
+                    <td><code>UPDATE todos SET completed = NOT completed, updated_at = NOW() WHERE id = $1 RETURNING ...</code></td>
+                    <td><code>model.Todo</code> post-update; <code>ErrNotFound</code> if no row</td>
+                  </tr>
+                  <tr>
+                    <td><code>Delete(ctx, id)</code></td>
+                    <td><code>DELETE FROM todos WHERE id = $1</code></td>
+                    <td><code>nil</code> on success; <code>ErrNotFound</code> if 0 rows affected</td>
+                  </tr>
+                  <tr>
+                    <td><code>CountAll(ctx)</code></td>
+                    <td><code>SELECT COUNT(*) FROM todos</code></td>
+                    <td><code>int64</code> — used by Delete to decide whether to send the empty-state partial</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 class="text-sm font-semibold mb-2">Shared scan helper</h4>
+            <p class="text-sm text-slate-600 mb-2">
+              The private <code>scanTodo</code> function accepts the minimal <code>scanner</code> interface
+              (one <code>Scan</code> method), so the same decoding logic works for both a single-row
+              (<code>pgx.Row</code>) and a cursor (<code>pgx.Rows</code>).
+            </p>
+            <pre><code><span class="cm">// canonical column list — shared by every SELECT/RETURNING</span>
+<span class="kw">const</span> columns = <span class="st">"id, title, completed, created_at, updated_at"</span>
+
+<span class="kw">type</span> <span class="ty">scanner</span> <span class="kw">interface</span> {
+    <span class="fn">Scan</span>(dest ...<span class="kw">any</span>) <span class="ty">error</span>
+}
+
+<span class="kw">func</span> <span class="fn">scanTodo</span>(s <span class="ty">scanner</span>) (<span class="ty">model.Todo</span>, <span class="ty">error</span>) {
+    <span class="kw">var</span> t <span class="ty">model.Todo</span>
+    <span class="kw">if</span> err := s.<span class="fn">Scan</span>(&amp;t.ID, &amp;t.Title, &amp;t.Completed, &amp;t.CreatedAt, &amp;t.UpdatedAt); err != <span class="kw">nil</span> {
+        <span class="kw">return</span> <span class="ty">model.Todo</span>{}, err
+    }
+    <span class="kw">return</span> t, <span class="kw">nil</span>
+}</code></pre>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Template layer
+           ============================================================ -->
+      <section id="templates">
+        <h2 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-5">Template Layer &mdash; <code>templates/</code></h2>
+        <p class="mb-4 text-sm text-slate-600">
+          HTML components are written in <a href="https://templ.guide/" class="text-indigo-600 hover:underline">a-h/templ</a>,
+          a type-safe Go template language. Each <code>.templ</code> file is compiled by
+          <code>templ generate</code> into a matching <code>*_templ.go</code> file. The generated Go file
+          is what the compiler sees &mdash; the <code>.templ</code> file is the source of truth but must
+          not be confused with the generated output.
+        </p>
+
+        <h3 class="text-base font-semibold mb-3">Component hierarchy</h3>
+        <pre class="flow"><code>layout.Base(title)          &larr; HTML shell; loads HTMX, Tailwind, Preline via CDN
+  &uarr; embedded by
+pages.Index(todos)          &larr; Full page; rendered by GET /
+  &uarr; embeds
+  pages.CreateForm(title, errMsg)   &larr; Add-todo form; re-rendered on 422 validation error
+  todo.List(todos)          &larr; #todo-list block; partial for POST /todos &amp; DELETE /todos/:id
+    &uarr; iterates
+    todo.Item(t)            &larr; single &lt;li&gt;; partial for PUT /todos/:id/toggle</code></pre>
+
+        <div class="mt-6 space-y-8">
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>templates/layout/base.templ</code> &mdash; <code>Base</code></h3>
+            <p class="text-sm text-slate-600 mb-2">
+              The HTML shell shared by every page. Loads three CDN dependencies in the correct order:
+              Tailwind first (Play CDN, development-only), then HTMX v2 with SRI integrity hash, then
+              Preline CSS in <code>&lt;head&gt;</code> and Preline JS just before <code>&lt;/body&gt;</code>
+              so it can initialise components after the DOM is ready.
+            </p>
+            <div class="overflow-x-auto rounded-lg border border-slate-200">
+              <table>
+                <thead><tr><th>Dependency</th><th>Version</th><th>How loaded</th></tr></thead>
+                <tbody>
+                  <tr><td>Tailwind CSS</td><td>v3 (Play CDN)</td><td><code>&lt;script src="https://cdn.tailwindcss.com"&gt;</code> in <code>&lt;head&gt;</code></td></tr>
+                  <tr><td>HTMX</td><td>v2.0.4</td><td><code>&lt;script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-..."&gt;</code> in <code>&lt;head&gt;</code></td></tr>
+                  <tr><td>Preline UI</td><td>v2</td><td>CSS in <code>&lt;head&gt;</code>; JS bundle before <code>&lt;/body&gt;</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>templates/pages/index.templ</code> &mdash; <code>Index</code> + <code>CreateForm</code></h3>
+            <p class="text-sm text-slate-600 mb-2">
+              The landing page. Embeds <code>layout.Base</code>, renders <code>CreateForm</code> at the
+              top, then <code>todo.List</code> below it. The form is defined here (not inside
+              <code>list.templ</code>) because <code>list.templ</code> is also an HTMX partial &mdash;
+              re-rendering the form inside it on every Create would duplicate the form in the DOM.
+            </p>
+            <p class="text-sm text-slate-600 mb-3">
+              <code>CreateForm</code> is also returned standalone (with <code>errMsg</code> populated)
+              when Create validation fails. The handler sets <code>HX-Retarget: #todo-create-form</code>
+              so HTMX swaps just the form, not the list.
+            </p>
+
+            <h4 class="text-sm font-semibold mb-2">HTMX attributes on <code>CreateForm</code></h4>
+            <div class="overflow-x-auto rounded-lg border border-slate-200 mb-3">
+              <table>
+                <thead><tr><th>Attribute</th><th>Value</th><th>Effect</th></tr></thead>
+                <tbody>
+                  <tr><td><code>hx-post</code></td><td><code>/todos</code></td><td>POST the form on submit</td></tr>
+                  <tr><td><code>hx-target</code></td><td><code>#todo-list</code></td><td>Default swap target (success path)</td></tr>
+                  <tr><td><code>hx-swap</code></td><td><code>outerHTML</code></td><td>Replace the entire <code>#todo-list</code> element</td></tr>
+                  <tr><td><code>hx-on::after-request</code></td><td><code>if(event.detail.successful) this.reset()</code></td><td>Clear the input on success; leave value on 422</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <pre class="flow"><code>User submits CreateForm
+  &rarr; POST /todos
+      success: return todo.List(todos)  → HTMX swaps #todo-list (outerHTML)
+                                          form resets (hx-on::after-request)
+      422:     handler sets HX-Retarget: #todo-create-form
+               return pages.CreateForm(title, errMsg) → HTMX swaps #todo-create-form
+                                          form keeps user input + shows error</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>templates/todo/list.templ</code> &mdash; <code>List</code></h3>
+            <p class="text-sm text-slate-600 mb-2">
+              Renders a <code>&lt;div id="todo-list"&gt;</code> containing either a <code>&lt;ul&gt;</code>
+              of <code>Item</code> components or a centred empty-state message. The stable <code>id="todo-list"</code>
+              is the anchor for HTMX swaps from Create, Delete, and the empty-state retarget. Used as:
+            </p>
+            <ul class="text-sm text-slate-600 list-disc list-inside space-y-1 mb-3">
+              <li>Part of the full-page render by <code>pages.Index</code></li>
+              <li>HTMX partial returned by <code>POST /todos</code> (after successful create)</li>
+              <li>HTMX partial returned by <code>DELETE /todos/:id</code> when the last item is removed</li>
+            </ul>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>templates/todo/item.templ</code> &mdash; <code>Item</code></h3>
+            <p class="text-sm text-slate-600 mb-2">
+              Renders a single <code>&lt;li id="todo-{id}"&gt;</code> row. Each item carries its own
+              HTMX attributes directly on the interactive elements, so the server returns only
+              the affected <code>&lt;li&gt;</code> on toggle.
+            </p>
+
+            <h4 class="text-sm font-semibold mb-2">HTMX attributes on the checkbox (Toggle)</h4>
+            <div class="overflow-x-auto rounded-lg border border-slate-200 mb-3">
+              <table>
+                <thead><tr><th>Attribute</th><th>Value</th><th>Effect</th></tr></thead>
+                <tbody>
+                  <tr><td><code>hx-put</code></td><td><code>/todos/{id}/toggle</code></td><td>PUT on checkbox change</td></tr>
+                  <tr><td><code>hx-target</code></td><td><code>closest li</code></td><td>Target the enclosing <code>&lt;li&gt;</code></td></tr>
+                  <tr><td><code>hx-swap</code></td><td><code>outerHTML</code></td><td>Replace the entire <code>&lt;li&gt;</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 class="text-sm font-semibold mb-2">HTMX attributes on the Delete button</h4>
+            <div class="overflow-x-auto rounded-lg border border-slate-200 mb-3">
+              <table>
+                <thead><tr><th>Attribute</th><th>Value</th><th>Effect</th></tr></thead>
+                <tbody>
+                  <tr><td><code>hx-delete</code></td><td><code>/todos/{id}</code></td><td>DELETE on click</td></tr>
+                  <tr><td><code>hx-target</code></td><td><code>closest li</code></td><td>Target the enclosing <code>&lt;li&gt;</code></td></tr>
+                  <tr><td><code>hx-swap</code></td><td><code>outerHTML swap:300ms</code></td><td>300 ms delay lets CSS fade-out animate before removal</td></tr>
+                  <tr><td><code>hx-confirm</code></td><td><code>"Delete this todo?"</code></td><td>Native browser confirm dialog before the request fires</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <pre class="flow"><code>User clicks checkbox
+  &rarr; PUT /todos/42/toggle
+      UPDATE todos SET completed = NOT completed WHERE id = 42 RETURNING *
+      return todo.Item(t)  → HTMX replaces closest &lt;li&gt; (outerHTML)
+
+User clicks Delete → browser confirm
+  &rarr; DELETE /todos/42
+      DELETE FROM todos WHERE id = 42
+      CountAll()
+      if count &gt; 0:  return 200 empty body → HTMX removes &lt;li&gt; after 300ms
+      if count == 0: set HX-Retarget: #todo-list + HX-Reswap: outerHTML
+                     return todo.List([])  → HTMX swaps entire #todo-list</code></pre>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Migrations
+           ============================================================ -->
+      <section id="migrations">
+        <h2 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-5">Migrations &mdash; <code>migrations/</code></h2>
+        <p class="mb-4 text-sm text-slate-600">
+          Database schema is managed by <a href="https://github.com/pressly/goose" class="text-indigo-600 hover:underline">Goose v3</a>.
+          Migration files use the naming convention <code>YYYYMMDDHHMMSS_description.sql</code>. Each file
+          must contain both an <code>-- +goose Up</code> block (applied by <code>goose up</code>) and a
+          <code>-- +goose Down</code> block (applied by <code>goose down</code>). Goose tracks applied
+          migrations in a <code>goose_db_version</code> table it creates automatically.
+        </p>
+
+        <article>
+          <h3 class="text-base font-semibold mb-2"><code>20240101000000_create_todos.sql</code></h3>
+          <p class="text-sm text-slate-600 mb-2">
+            Creates the <code>todos</code> table. Uses <code>IF NOT EXISTS</code> to satisfy the spec
+            acceptance criterion that running <code>goose up</code> twice is a no-op.
+          </p>
+          <pre><code><span class="cm">-- +goose Up</span>
+<span class="cm">-- +goose StatementBegin</span>
+<span class="op">CREATE TABLE IF NOT EXISTS</span> todos (
+    id         <span class="ty">BIGSERIAL</span>    <span class="op">PRIMARY KEY</span>,
+    title      <span class="ty">TEXT</span>         <span class="op">NOT NULL CHECK</span> (char_length(title) <span class="op">BETWEEN</span> <span class="nu">1</span> <span class="op">AND</span> <span class="nu">255</span>),
+    completed  <span class="ty">BOOLEAN</span>      <span class="op">NOT NULL DEFAULT</span> <span class="kw">FALSE</span>,
+    created_at <span class="ty">TIMESTAMPTZ</span>  <span class="op">NOT NULL DEFAULT</span> <span class="fn">NOW</span>(),
+    updated_at <span class="ty">TIMESTAMPTZ</span>  <span class="op">NOT NULL DEFAULT</span> <span class="fn">NOW</span>()
+);
+<span class="cm">-- +goose StatementEnd</span>
+
+<span class="cm">-- +goose Down</span>
+<span class="cm">-- +goose StatementBegin</span>
+<span class="op">DROP TABLE IF EXISTS</span> todos;
+<span class="cm">-- +goose StatementEnd</span></code></pre>
+
+          <h4 class="text-sm font-semibold mt-4 mb-2">Column notes</h4>
+          <div class="overflow-x-auto rounded-lg border border-slate-200">
+            <table>
+              <thead><tr><th>Column</th><th>Type</th><th>Constraint</th></tr></thead>
+              <tbody>
+                <tr><td><code>id</code></td><td><code>BIGSERIAL</code></td><td>Auto-incrementing primary key (maps to Go <code>int64</code>)</td></tr>
+                <tr><td><code>title</code></td><td><code>TEXT</code></td><td><code>NOT NULL</code>, <code>CHECK</code> requires 1–255 characters</td></tr>
+                <tr><td><code>completed</code></td><td><code>BOOLEAN</code></td><td><code>NOT NULL DEFAULT FALSE</code></td></tr>
+                <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code>NOT NULL DEFAULT NOW()</code></td></tr>
+                <tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code>NOT NULL DEFAULT NOW()</code>; toggled with <code>SET updated_at = NOW()</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="text-sm font-semibold mt-4 mb-2">How to run</h4>
+          <pre><code><span class="cm"># Apply all pending migrations (run from to_do_project/)</span>
+goose -dir migrations postgres <span class="st">"$DATABASE_URL"</span> up
+
+<span class="cm"># Check migration status</span>
+goose -dir migrations postgres <span class="st">"$DATABASE_URL"</span> status
+
+<span class="cm"># Roll back the last migration</span>
+goose -dir migrations postgres <span class="st">"$DATABASE_URL"</span> down</code></pre>
+        </article>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Container config
+           ============================================================ -->
+      <section id="container">
+        <h2 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-5">Container Config &mdash; <code>podman/</code></h2>
+
+        <div class="space-y-8">
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>podman/compose.yml</code></h3>
+            <p class="text-sm text-slate-600 mb-3">Defines two services for the local development stack.</p>
+
+            <div class="overflow-x-auto rounded-lg border border-slate-200 mb-4">
+              <table>
+                <thead><tr><th>Service</th><th>Image</th><th>Port</th><th>Purpose</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><code>db</code></td>
+                    <td><code>postgres:16-alpine</code></td>
+                    <td><code>5432:5432</code></td>
+                    <td>PostgreSQL with credentials <code>todo/todo</code>, database <code>todo</code>. Data persisted in named volume <code>todo_pgdata</code>. Healthcheck: <code>pg_isready -U todo -d todo</code> every 5 s, 10 retries.</td>
+                  </tr>
+                  <tr>
+                    <td><code>app</code></td>
+                    <td>Built from <code>podman/Containerfile</code></td>
+                    <td><code>8080:8080</code></td>
+                    <td>The Go binary. Waits for the <code>db</code> healthcheck before starting (<code>depends_on: db: condition: service_healthy</code>). <code>DATABASE_URL</code> hard-coded to use the <code>db</code> service hostname.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <pre><code><span class="op">version</span>: <span class="st">"3.9"</span>
+
+<span class="op">services</span>:
+  <span class="op">db</span>:
+    <span class="op">image</span>: docker.io/library/postgres:16-alpine
+    <span class="op">environment</span>:
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: todo
+      POSTGRES_DB: todo
+    <span class="op">ports</span>:
+      - <span class="st">"5432:5432"</span>
+    <span class="op">volumes</span>:
+      - todo_pgdata:/var/lib/postgresql/data
+    <span class="op">healthcheck</span>:
+      <span class="op">test</span>: [<span class="st">"CMD-SHELL"</span>, <span class="st">"pg_isready -U todo -d todo"</span>]
+      <span class="op">interval</span>: 5s
+      <span class="op">timeout</span>: 5s
+      <span class="op">retries</span>: 10
+
+  <span class="op">app</span>:
+    <span class="op">build</span>:
+      <span class="op">context</span>: ..
+      <span class="op">dockerfile</span>: podman/Containerfile
+    <span class="op">depends_on</span>:
+      <span class="op">db</span>:
+        <span class="op">condition</span>: service_healthy
+    <span class="op">environment</span>:
+      PORT: <span class="st">"8080"</span>
+      DATABASE_URL: <span class="st">"postgres://todo:todo@db:5432/todo?sslmode=disable"</span>
+    <span class="op">ports</span>:
+      - <span class="st">"8080:8080"</span>
+
+<span class="op">volumes</span>:
+  todo_pgdata: {}</code></pre>
+          </article>
+
+          <article>
+            <h3 class="text-base font-semibold mb-2"><code>podman/Containerfile</code></h3>
+            <p class="text-sm text-slate-600 mb-3">
+              A two-stage build. The builder stage compiles a fully static binary with CGO disabled
+              (<code>CGO_ENABLED=0</code>), <code>-trimpath</code>, and <code>-ldflags="-s -w"</code>
+              to strip debug info and reduce binary size. The runtime stage is minimal Alpine 3.20 with
+              a non-root <code>app</code> user for security. Templates, migrations, and static assets
+              are copied alongside the binary because the server references them at runtime.
+            </p>
+            <pre><code><span class="cm"># builder stage</span>
+<span class="kw">FROM</span> docker.io/library/golang:1.23-alpine <span class="kw">AS</span> builder
+<span class="kw">WORKDIR</span> /src
+<span class="kw">COPY</span> go.mod go.sum ./
+<span class="kw">RUN</span> go mod download
+<span class="kw">COPY</span> . .
+<span class="kw">RUN</span> CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags=<span class="st">"-s -w"</span> \
+    -o /out/server ./cmd/server
+
+<span class="cm"># runtime stage</span>
+<span class="kw">FROM</span> docker.io/library/alpine:3.20
+<span class="kw">RUN</span> apk add --no-cache ca-certificates tzdata &amp;&amp; adduser -D -u 10001 app
+<span class="kw">USER</span> app
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> --from=builder /out/server /app/server
+<span class="kw">COPY</span> --from=builder /src/templates  /app/templates
+<span class="kw">COPY</span> --from=builder /src/migrations /app/migrations
+<span class="kw">COPY</span> --from=builder /src/static     /app/static
+<span class="kw">EXPOSE</span> 8080
+<span class="kw">ENTRYPOINT</span> [<span class="st">"/app/server"</span>]</code></pre>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: Generated artefacts
+           ============================================================ -->
+      <section id="artefacts">
+        <h2 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-5">Generated &amp; Build Artefacts</h2>
+        <p class="mb-4 text-sm text-slate-600">
+          These files are generated by tools, not hand-written. They are committed to version control
+          (so the repo is always buildable without extra tool steps), but <strong>never edited
+          manually</strong>.
+        </p>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-200 mb-6">
+          <table>
+            <thead><tr><th>File / pattern</th><th>Produced by</th><th>When to regenerate</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>templates/**/*_templ.go</code></td>
+                <td><code>templ generate</code></td>
+                <td>After any change to a <code>.templ</code> file. If the generated file is out of date, the build will fail with a type mismatch.</td>
+              </tr>
+              <tr>
+                <td><code>go.sum</code></td>
+                <td><code>go mod tidy</code> / any <code>go get</code></td>
+                <td>After adding, removing, or upgrading a dependency. Never edit by hand.</td>
+              </tr>
+              <tr>
+                <td><code>bin/server</code></td>
+                <td><code>go build -o bin/server ./cmd/server</code></td>
+                <td>When building the production binary. Not committed — listed in <code>.gitignore</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-800">
+          <strong>Tip:</strong> Always run <code>templ generate</code> before <code>go build</code> or
+          <code>go run</code>. If you skip it after editing a <code>.templ</code> file, the generated
+          Go file will be stale and the build will fail with cryptic type errors.
+        </div>
+
+        <article class="mt-6">
+          <h3 class="text-base font-semibold mb-2">The <code>static/</code> directory</h3>
+          <p class="text-sm text-slate-600">
+            Currently empty. It is the intended landing zone for compiled CSS and JS assets if the
+            project ever moves away from CDN-loaded Tailwind/Preline to a real production build
+            pipeline. The <code>Containerfile</code> already copies <code>static/</code> into the
+            runtime image so adding files here requires no other changes.
+          </p>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-16 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-400">
+    Go HTMX Todo List &mdash; Project Structure Guide &mdash; module <code>github.com/tejeshwarsingh/todo</code>
+  </footer>
+
+</body>
+</html>

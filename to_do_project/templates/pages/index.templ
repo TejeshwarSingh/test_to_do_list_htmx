@@ -1,0 +1,68 @@
+package pages
+
+import (
+	"github.com/tejeshwarsingh/todo/internal/model"
+	"github.com/tejeshwarsingh/todo/templates/layout"
+	"github.com/tejeshwarsingh/todo/templates/todo"
+)
+
+// Index renders the landing page: the add-todo form on top, then the list.
+//
+// We embed it inside layout.Base so all pages share the same head/CDN
+// references. The form lives here (not in todo/list.templ) because list.templ
+// is also the HTMX partial returned by POST /todos — re-rendering the form
+// inside it on every create would double the form on the page.
+templ Index(todos []model.Todo) {
+	@layout.Base("Todo") {
+		<main class="min-h-full max-w-2xl mx-auto px-4 py-10">
+			<header class="mb-6">
+				<h1 class="text-3xl font-bold tracking-tight text-slate-900">Todo</h1>
+				<p class="text-slate-500 mt-1">Stay organised. One task at a time.</p>
+			</header>
+
+			@CreateForm("", "")
+
+			@todo.List(todos)
+		</main>
+	}
+}
+
+// CreateForm is the new-todo input. It is rendered by Index and re-rendered
+// standalone when a 422 validation error needs to flash above the input
+// (the handler returns this component with a non-empty errMsg).
+//
+// On success the form does not need to re-render; hx-on::after-request resets
+// the input client-side. On error, the handler does an out-of-band swap of
+// just this form with the errMsg populated.
+templ CreateForm(currentTitle string, errMsg string) {
+	<form
+		id="todo-create-form"
+		hx-post="/todos"
+		hx-target="#todo-list"
+		hx-swap="outerHTML"
+		hx-on::after-request="if(event.detail.successful) this.reset()"
+		class="mb-6"
+	>
+		if errMsg != "" {
+			<p class="text-red-500 text-sm mb-2" role="alert">{ errMsg }</p>
+		}
+		<div class="flex gap-2">
+			<input
+				type="text"
+				name="title"
+				value={ currentTitle }
+				maxlength="255"
+				required
+				autocomplete="off"
+				placeholder="What needs doing?"
+				class="py-3 px-4 block w-full border-slate-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
+			/>
+			<button
+				type="submit"
+				class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-semibold rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-hidden focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none"
+			>
+				Add
+			</button>
+		</div>
+	</form>
+}

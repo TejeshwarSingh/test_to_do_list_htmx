@@ -1,0 +1,45 @@
+package todo
+
+import (
+	"strconv"
+
+	"github.com/tejeshwarsingh/todo/internal/model"
+)
+
+// Item renders a single <li> for one todo.
+//
+// The same component is used for the initial page render and as the HTMX
+// partial returned by PUT /todos/:id/toggle, so its outer element must be a
+// stable selector — we keep the <li id="todo-{id}"> and a `todo-item` class.
+templ Item(t model.Todo) {
+	<li
+		id={ "todo-" + strconv.FormatInt(t.ID, 10) }
+		class="todo-item group flex items-center gap-3 px-4 py-3 bg-white border-b border-slate-100 last:border-b-0 transition-opacity duration-300"
+	>
+		<input
+			type="checkbox"
+			checked?={ t.Completed }
+			hx-put={ "/todos/" + strconv.FormatInt(t.ID, 10) + "/toggle" }
+			hx-target="closest li"
+			hx-swap="outerHTML"
+			class="shrink-0 size-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+			aria-label="Toggle complete"
+		/>
+		if t.Completed {
+			<span class="flex-1 text-slate-400 line-through select-none">{ t.Title }</span>
+		} else {
+			<span class="flex-1 text-slate-800 no-underline select-none">{ t.Title }</span>
+		}
+		<button
+			type="button"
+			hx-delete={ "/todos/" + strconv.FormatInt(t.ID, 10) }
+			hx-target="closest li"
+			hx-swap="outerHTML swap:300ms"
+			hx-confirm="Delete this todo?"
+			class="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-x-1 text-sm font-medium text-red-600 hover:text-red-700 focus:outline-hidden transition"
+			aria-label="Delete todo"
+		>
+			Delete
+		</button>
+	</li>
+}

@@ -1,0 +1,10 @@
+the basic purpose of this prooject is to make test project using spec driven project.
+the project is for learning purpose.
+let us do a CRUD project of todo list.
+I need the steps to create the project todoGolang documented.
+I also need to generate the code.
+I also want to have this code run in podman.
+platform : golang : echo , ah-templ 
+UI UX : htmx , tailwind ,pre line ui and other related framworks 
+db : postgres , goose migration 
+need to have spec driven development. so need step bu step development

@@ -1,0 +1,21 @@
+package todo
+
+import "github.com/tejeshwarsingh/todo/internal/model"
+
+// List renders the entire #todo-list block: either a <ul> of items or the
+// empty-state message. The outer element keeps the same id so HTMX swaps
+// (outerHTML on the form, and on the delete handler's full-list reissue when
+// the last item is removed) target the right node.
+templ List(todos []model.Todo) {
+	<div id="todo-list" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+		if len(todos) == 0 {
+			<p class="px-4 py-8 text-center text-slate-500">No todos yet. Add one above!</p>
+		} else {
+			<ul role="list" class="divide-y divide-slate-100">
+				for _, t := range todos {
+					@Item(t)
+				}
+			</ul>
+		}
+	</div>
+}

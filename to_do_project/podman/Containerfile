@@ -1,0 +1,35 @@
+# Multi-stage build: compile a static binary in a Go builder image, then copy
+# it into a tiny Alpine runtime. Keeps the final image small and avoids
+# shipping the Go toolchain.
+
+# ---- builder ----
+FROM docker.io/library/golang:1.23-alpine AS builder
+
+WORKDIR /src
+
+# Cache modules separately from source so changing a .go file doesn't
+# re-download dependencies.
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+# CGO disabled => fully static binary, runnable on scratch/alpine without libc.
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" \
+    -o /out/server ./cmd/server
+
+# ---- runtime ----
+FROM docker.io/library/alpine:3.20
+
+RUN apk add --no-cache ca-certificates tzdata && adduser -D -u 10001 app
+USER app
+WORKDIR /app
+
+COPY --from=builder /out/server /app/server
+# Templates and migrations are referenced at runtime; ship them alongside.
+COPY --from=builder /src/templates /app/templates
+COPY --from=builder /src/migrations /app/migrations
+COPY --from=builder /src/static /app/static
+
+EXPOSE 8080
+ENTRYPOINT ["/app/server"]

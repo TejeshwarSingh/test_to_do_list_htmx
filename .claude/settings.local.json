@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go version *)",
+      "Bash(go env *)",
+      "Read(//tmp/**)",
+      "Bash(/snap/bin/go version *)",
+      "Bash(echo \"exit=$?\")",
+      "Read(//usr/bin/**)",
+      "Bash(snap list *)",
+      "Bash(/snap/go/current/bin/go version *)",
+      "Bash(go build *)",
+      "Bash(go test *)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(bash *)",
+      "Bash(go list *)",
+      "Bash(go -C /home/ts/jetworks/GitHub/golang/test_to_do_list_htmx/to_do_project list ./...)",
+      "Bash(make help *)",
+      "Bash(apt list *)",
+      "Bash(podman --version)",
+      "Bash(docker --version)",
+      "Bash(make db-up *)",
+      "Bash(systemctl --user start podman.socket)",
+      "Bash(make db-migrate *)",
+      "Read(//home/ts/go/bin/**)",
+      "Read(//home/ts/**)",
+      "Bash(go install *)",
+      "Bash(export PATH=\"$PATH:$\\(go env GOPATH\\)/bin\")",
+      "Bash(gh auth *)",
+      "Bash(git -C /home/ts/jetworks/GitHub/golang/test_to_do_list_htmx status)",
+      "Bash(git -C /home/ts/jetworks/GitHub/golang/test_to_do_list_htmx status --short)"
+    ]
+  }
+}

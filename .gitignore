@@ -1,0 +1,5 @@
+# Claude Code local settings (machine-specific permissions)
+.claude/settings.local.json
+
+# Compiled binary (covered by to_do_project/.gitignore too)
+to_do_project/bin/

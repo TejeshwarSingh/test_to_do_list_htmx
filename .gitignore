@@ -3,3 +3,11 @@
 
 # Compiled binary (covered by to_do_project/.gitignore too)
 to_do_project/bin/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/

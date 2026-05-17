@@ -8,3 +8,54 @@ platform : golang : echo , ah-templ
 UI UX : htmx , tailwind ,pre line ui and other related framworks 
 db : postgres , goose migration 
 need to have spec driven development. so need step bu step development
+----------------
+
+Here is the complete script. Run each block in order from your terminal:
+
+  ---
+  Step 1 — Finalise the commit (run from repo root)
+
+  cd ~/jetworks/GitHub/golang/test_to_do_list_htmx
+
+  # Unstage the local settings file and the compiled binary
+  git rm --cached .claude/settings.local.json 2>/dev/null
+  git rm --cached to_do_project/bin/server 2>/dev/null
+
+  # Stage the new .gitignore and everything else
+  git add .gitignore
+  git add .
+
+  # Initial commit
+  git commit -m "Initial commit: spec-driven Go HTMX Todo List
+
+  - Specs 001-006 fully documented and implemented
+  - Go + Echo backend, a-h/templ templates
+  - HTMX + Tailwind CSS + Preline UI frontend
+  - PostgreSQL with Goose migrations
+  - Podman + docker-compose container stack
+  - Makefile for all dev commands
+  - HTML docs: project-setup, build, run guides"
+
+  ---
+  Step 2 — Create the GitHub repo
+
+  Go to https://github.com/new and create a repo named test_to_do_list_htmx (set it to public or private, do not tick "Add README" or "Add .gitignore").
+
+  ---
+  Step 3 — Add remote and push
+
+  # Replace YOUR_USERNAME with your GitHub username
+  git remote add origin https://github.com/YOUR_USERNAME/test_to_do_list_htmx.git
+  git branch -M main
+  git push -u origin main
+
+  ---
+  Optional — install gh CLI for future GitHub tasks
+
+  # Ubuntu/Debian
+  sudo apt install gh
+
+  # Then authenticate once
+  gh auth login
+
+  After that you can create repos from the terminal with gh repo create instead of the browser.
